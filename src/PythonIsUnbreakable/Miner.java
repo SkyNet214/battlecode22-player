@@ -24,27 +24,30 @@ public strictfp class Miner {
     };
 
     static void runMiner(RobotController rc) throws GameActionException {
+        int miner = rc.readSharedArray(0);
+        rc.writeSharedArray(0,miner+1);
         // Try to mine on squares around us.
         MapLocation lead = new MapLocation(100,100);
+        boolean foundlead = false;
         MapLocation[] inview=rc.getAllLocationsWithinRadiusSquared(rc.getLocation(),RobotType.MINER.visionRadiusSquared);
         for (int i=0;i<inview.length ;i++) {
             if (rc.senseLead(inview[i])>1){
                 lead = inview[i];
+                foundlead = true;
                 break;
             }
         }
-        if (lead != new MapLocation(100,100) && rc.getLocation().isAdjacentTo(lead)){
+        if (foundlead == true && rc.getLocation().isAdjacentTo(lead)){
             if (rc.canMineLead(lead)){
                 rc.mineLead(lead);
             }
-        }else if (lead != null){
+        }else if (foundlead == true ){
             navi.navi(rc,lead);
         }else {
             // Also try to move randomly.
             Direction dir = directions[rng.nextInt(directions.length)];
             if (rc.canMove(dir)) {
                 rc.move(dir);
-                System.out.println("I moved!");
             }
         }
     }
