@@ -41,7 +41,7 @@ public strictfp class Miner {
             if (rc.canMineLead(lead)){
                 rc.mineLead(lead);
             }
-        }else if (rc.senseNearbyRobots(rc.getLocation(), 20, rc.getTeam()).length>=15 && rc.senseLead(rc.getLocation()) == 0{
+        }else if (rc.senseNearbyRobots(rc.getLocation(), 20, rc.getTeam()).length>=15 && rc.senseLead(rc.getLocation()) == 0){
             rc.disintegrate();
         }else if (foundlead == true ){
             navi.navi(rc,lead);
