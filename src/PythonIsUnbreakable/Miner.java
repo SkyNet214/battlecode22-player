@@ -8,6 +8,7 @@ public class Miner extends Robot {
 
     }
 
+
     public void takeTurn() throws GameActionException {
         super.takeTurn();
         ArrayList<MapLocation> lead= new ArrayList<>();

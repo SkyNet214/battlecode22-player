@@ -7,6 +7,7 @@ public class Archon extends Robot {
 
     }
 
+
     public void takeTurn() throws GameActionException {
         super.takeTurn();
         int miners = rc.readSharedArray(0);
