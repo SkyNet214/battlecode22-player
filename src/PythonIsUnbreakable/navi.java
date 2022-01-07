@@ -14,6 +14,9 @@ public strictfp class navi {
             rc.move(rc.getLocation().directionTo(pos));
         }
     }
+    static MapLocation opposite(RobotController rc,MapLocation pos) throws GameActionException{
+        return new MapLocation(rc.getMapWidth()-pos.x,rc.getMapHeight()-pos.y);
+    }
 }
 
 

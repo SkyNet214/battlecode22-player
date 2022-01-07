@@ -10,6 +10,7 @@ import java.util.Random;
  */
 public strictfp class Miner {
     static final Random rng = new Random(6147);
+    static int age = 0;
 
     /** Array containing all the possible movement directions. */
     static final Direction[] directions = {
@@ -50,12 +51,9 @@ public strictfp class Miner {
         }else if (foundlead == true ){
             navi.navi(rc,lead);
         }else {
-            // Also try to move randomly.
-            Direction dir = directions[rng.nextInt(directions.length)];
-            if (rc.canMove(dir)) {
-                rc.move(dir);
-            }
+            navi.navi(rc, navi.opposite(rc,rc.getLocation()));
         }
+        age++;
     }
 }
 
