@@ -1,15 +1,29 @@
 package PythonIsUnbreakable;
+
 import battlecode.common.*;
+import java.util.Random;
 
-public class Archon extends Robot {
-    public Archon(RobotController rc) {
-        super(rc);
+/**
+ * RobotPlayer is the class that describes your main robot strategy.
+ * The run() method inside this class is like your main function: this is what we'll call once your robot
+ * is created!
+ */
+public strictfp class Archon {
+    static final Random rng = new Random(6147);
 
-    }
+    /** Array containing all the possible movement directions. */
+    static final Direction[] directions = {
+            Direction.NORTH,
+            Direction.NORTHEAST,
+            Direction.EAST,
+            Direction.SOUTHEAST,
+            Direction.SOUTH,
+            Direction.SOUTHWEST,
+            Direction.WEST,
+            Direction.NORTHWEST,
+    };
 
-
-    public void takeTurn() throws GameActionException {
-        super.takeTurn();
+    static void runArchon(RobotController rc) throws GameActionException {
         int miners = rc.readSharedArray(0);
         rc.writeSharedArray(0,0);
         // Pick a direction to build in.
@@ -29,3 +43,5 @@ public class Archon extends Robot {
         }
     }
 }
+
+
