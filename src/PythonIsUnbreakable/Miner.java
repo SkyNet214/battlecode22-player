@@ -1,47 +1,63 @@
 package PythonIsUnbreakable;
+
 import battlecode.common.*;
-import java.util.*;
+import java.util.Random;
 
-public class Miner extends Robot {
-    public Miner(RobotController rc) {
-        super(rc);
+/**
+ * RobotPlayer is the class that describes your main robot strategy.
+ * The run() method inside this class is like your main function: this is what we'll call once your robot
+ * is created!
+ */
+public strictfp class Miner {
+    static final Random rng = new Random(6147);
 
-    }
+    /** Array containing all the possible movement directions. */
+    static final Direction[] directions = {
+            Direction.NORTH,
+            Direction.NORTHEAST,
+            Direction.EAST,
+            Direction.SOUTHEAST,
+            Direction.SOUTH,
+            Direction.SOUTHWEST,
+            Direction.WEST,
+            Direction.NORTHWEST,
+    };
 
-
-    public void takeTurn() throws GameActionException {
-        super.takeTurn();
-        ArrayList<MapLocation> lead= new ArrayList<>();
-        MapLocation inVision[] = rc.getAllLocationsWithinRadiusSquared(rc.getLocation(), rc.getType().visionRadiusSquared);
-        for (int i = 0; i<inVision.length; i++) {
-            if (rc.senseLead(inVision[i]) > 1) {
-                lead.add(inVision[i]);
+    static void runMiner(RobotController rc) throws GameActionException {
+        detect_enemie.detect_enemie(rc);
+        int miner = rc.readSharedArray(0);
+        rc.writeSharedArray(0,miner+1);
+        // Try to mine on squares around us.
+        MapLocation lead = new MapLocation(100,100);
+        boolean foundlead = false;
+        for (int j=1;j<=RobotType.MINER.visionRadiusSquared;j++){
+            MapLocation[] inview=rc.getAllLocationsWithinRadiusSquared(rc.getLocation(),j);
+            for (int i=0;i<inview.length ;i++) {
+                if (rc.senseLead(inview[i])>1){
+                    lead = inview[i];
+                    foundlead = true;
+                    break;
+                }
+            }
+            if (foundlead){
+                break;
             }
         }
-        if (lead.size() > 0) {
-            lead.sort((o1, o2) -> {
-                MapLocation myloc = rc.getLocation();
-                if (myloc.distanceSquaredTo(o1) < myloc.distanceSquaredTo(o2)) {
-                    return -1;
-                } else if (myloc.distanceSquaredTo(o1) > myloc.distanceSquaredTo(o2)) {
-                    return 1;
-                } else {
-                    return 0;
-                }
-            });
-            MapLocation nearestLead = lead.get(0);
-            if (rc.canMineLead(nearestLead) && rc.getLocation().isAdjacentTo(nearestLead)) {
-                rc.mineLead(nearestLead);
-            } else {
-                rc.move(rc.getLocation().directionTo(nearestLead));
+        if (foundlead == true && rc.getLocation().isAdjacentTo(lead)){
+            while (rc.canMineLead(lead) && rc.senseLead(lead) > 1){
+                rc.mineLead(lead);
             }
-        } else {
+        }else if (foundlead == true ){
+            navi.navi(rc,lead);
+        }else {
             // Also try to move randomly.
             Direction dir = directions[rng.nextInt(directions.length)];
             if (rc.canMove(dir)) {
                 rc.move(dir);
             }
         }
-
     }
 }
+
+
+

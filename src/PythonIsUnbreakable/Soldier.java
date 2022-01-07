@@ -1,55 +1,153 @@
 package PythonIsUnbreakable;
+
 import battlecode.common.*;
+import java.util.Random;
 
-public class Soldier extends Robot {
-    public Soldier(RobotController rc) {
-        super(rc);
+/**
+ * RobotPlayer is the class that describes your main robot strategy.
+ * The run() method inside this class is like your main function: this is what we'll call once your robot
+ * is created!
+ */
+public strictfp class Soldier {
+    static final Random rng = new Random(6147);
 
-    }
+    /** Array containing all the possible movement directions. */
+    static final Direction[] directions = {
+            Direction.NORTH,
+            Direction.NORTHEAST,
+            Direction.EAST,
+            Direction.SOUTHEAST,
+            Direction.SOUTH,
+            Direction.SOUTHWEST,
+            Direction.WEST,
+            Direction.NORTHWEST,
+    };
 
-    public void takeTurn() throws GameActionException {
-        super.takeTurn();
+    static MapLocation gotopos = null; 
+
+    static int pos_in_array = 0;
+
+    static void runSoldier(RobotController rc) throws GameActionException {
+        detect_enemie.detect_enemie(rc);
         // Try to attack someone
         int radius = rc.getType().actionRadiusSquared;
         Team opponent = rc.getTeam().opponent();
         RobotInfo[] enemies = rc.senseNearbyRobots(radius, opponent);
         if (enemies.length > 0) {
+            boolean military = false;
             MapLocation toAttack = enemies[0].location;
-            boolean isgood = true;
-            for (int i = 1;i<11;i++){
-                int nowarray = rc.readSharedArray(i);
-                if (new MapLocation(nowarray/60,nowarray%60).distanceSquaredTo(toAttack) <= 100 ){
-                    isgood = false;
+            float part_of_max_health = 1.0F;
+            for (int i = 0; i < enemies.length; i++) {
+                if (enemies[i].type == RobotType.ARCHON) {
+                    if (rc.canAttack(enemies[i].location)){
+                        rc.attack(enemies[i].location);
+                    }
+                }else { if (enemies[i].type == RobotType.SOLDIER || enemies[i].type == RobotType.WATCHTOWER) {
+                    if (!military) {
+                        military = true;
+                        toAttack = enemies[i].location;
+                        part_of_max_health = enemies[i].health/enemies[i].type.health;
+                    }else{
+                        if (part_of_max_health > enemies[i].health/enemies[i].type.health){
+                            toAttack = enemies[i].location;
+                            part_of_max_health = enemies[i].health/enemies[i].type.health;
+                    }}
                 }
-            }
-            if (isgood == true){
-                rc.writeSharedArray(1,toAttack.x*60+toAttack.y);
+                    if (!military){
+                        if (part_of_max_health > enemies[i].health/enemies[i].type.health) {
+                            toAttack = enemies[i].location;
+                            part_of_max_health = enemies[i].health / enemies[i].type.health;
+                        }
+                    }
+                }
             }
             if (rc.canAttack(toAttack)) {
                 rc.attack(toAttack);
             }
         }else{
-            int smallest = 10000;
-            MapLocation gotopos = null;
-            for (int i = 1;i<11;i++){
-                int nowarray = rc.readSharedArray(i);
-                if (nowarray != 0 && new MapLocation(nowarray/60,nowarray%60).distanceSquaredTo(rc.getLocation()) <= smallest){
-                    smallest = new MapLocation(nowarray/60,nowarray%60).distanceSquaredTo(rc.getLocation());
-                    gotopos = new MapLocation(nowarray/60,nowarray%60);
+            if (gotopos == null){
+                int smallest = 10000;
+                for (int i = 1;i<11;i++){
+                    int nowarray = rc.readSharedArray(i);
+                    if (i%2 == 1){
+                        int kommen = rc.readSharedArray(11+(i-1)/2)%256;
+                        if (kommen < 31 && nowarray != 0 && new MapLocation(nowarray/60,nowarray%60).distanceSquaredTo(rc.getLocation()) <= smallest){
+                            smallest = new MapLocation(nowarray/60,nowarray%60).distanceSquaredTo(rc.getLocation());
+                            gotopos = new MapLocation(nowarray/60,nowarray%60);
+                            pos_in_array = i;
+                            rc.writeSharedArray(11+(i-1)/2,rc.readSharedArray(11+(i-1)/2)+1);
+                        }
+                    } else {
+                        int kommen = rc.readSharedArray(11+(i-1)/2)/256;
+                        if (kommen < 31 && nowarray != 0 && new MapLocation(nowarray/60,nowarray%60).distanceSquaredTo(rc.getLocation()) <= smallest){
+                            smallest = new MapLocation(nowarray/60,nowarray%60).distanceSquaredTo(rc.getLocation());
+                            gotopos = new MapLocation(nowarray/60,nowarray%60);
+                            pos_in_array = i;
+                            rc.writeSharedArray(11+(i-1)/2,rc.readSharedArray(11+(i-1)/2)+256);
+                        }
+                    }
                 }
             }
-            if (gotopos != null){
-                if (rc.canMove(rc.getLocation().directionTo(gotopos))) {
-                    rc.move(rc.getLocation().directionTo(gotopos));
+            if (gotopos != null && gotopos.distanceSquaredTo(rc.getLocation())>10){
+                navi.navi(rc,gotopos);
+                if (rc.readSharedArray(pos_in_array) == 0){
+                    gotopos = null;
+                    pos_in_array = 0;
                 }
             }
         }
-
-        // Also try to move randomly.
-        Direction dir = directions[rng.nextInt(directions.length)];
-        if (rc.canMove(dir)) {
-            rc.move(dir);
-            System.out.println("I moved!");
+        if (enemies.length >0){
+            int n_north = 0;
+            int n_northeast = 0;
+            int n_east = 0;
+            int n_southeast = 0;
+            int n_south = 0;
+            int n_southwest = 0;
+            int n_west = 0;
+            int n_northwest = 0;
+            for (int i=0; i<enemies.length;i++){
+                Direction to_enemie = rc.getLocation().directionTo(enemies[i].location);
+                if (to_enemie == Direction.NORTH){
+                    n_north++;
+                } else if (to_enemie == Direction.NORTHEAST){
+                    n_northeast ++;
+                } else if (to_enemie == Direction.EAST){
+                    n_east ++;
+                } else if (to_enemie == Direction.SOUTHEAST){
+                    n_southeast ++;
+                } else if (to_enemie == Direction.SOUTH){
+                    n_south ++;
+                } else if (to_enemie == Direction.SOUTHWEST){
+                    n_southwest ++;
+                } else if (to_enemie == Direction.WEST){
+                    n_west ++;
+                } else{
+                    n_northwest ++;
+                }
+            }
+            int[] array_how_oft = {n_north,n_northeast,n_east,n_southeast,n_south,n_southwest,n_west,n_northwest};
+            int most_enemies = 0;
+            for (int i=0;i<8;i++){
+                if (rc.senseRobotAtLocation(rc.getLocation().subtract(directions[i]))==null){
+                    if (array_how_oft[i] > array_how_oft[most_enemies]){
+                        most_enemies = i;
+                    }
+                }
+            }
+            if (rc.canMove(directions[most_enemies])){
+                rc.move(directions[most_enemies]);
+            }
+        } else {
+            // Also try to move randomly.
+            Direction dir = directions[rng.nextInt(directions.length)];
+            if (rc.canMove(dir)) {
+                rc.move(dir);
+                System.out.println("I moved!");
+            }
         }
     }
 }
+
+
+
+

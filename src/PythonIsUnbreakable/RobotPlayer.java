@@ -1,4 +1,5 @@
 package PythonIsUnbreakable;
+
 import battlecode.common.*;
 import java.util.Random;
 
@@ -17,25 +18,35 @@ public strictfp class RobotPlayer {
     static int turnCount = 0;
 
     /**
+     * A random number generator.
+     * We will use this RNG to make some random moves. The Random class is provided by the java.util.Random
+     * import at the top of this file. Here, we *seed* the RNG with a constant number (6147); this makes sure
+     * we get the same sequence of numbers every time this code is run. This is very useful for debugging!
+     */
+    static final Random rng = new Random(6147);
+
+    /** Array containing all the possible movement directions. */
+    static final Direction[] directions = {
+            Direction.NORTH,
+            Direction.NORTHEAST,
+            Direction.EAST,
+            Direction.SOUTHEAST,
+            Direction.SOUTH,
+            Direction.SOUTHWEST,
+            Direction.WEST,
+            Direction.NORTHWEST,
+    };
+
+    /**
      * run() is the method that is called when a robot is instantiated in the Battlecode world.
      * It is like the main function for your robot. If this method returns, the robot dies!
      *
      * @param rc  The RobotController object. You use it to perform actions from this robot, and to get
      *            information on its current status. Essentially your portal to interacting with the world.
      **/
+    @SuppressWarnings("unused")
     public static void run(RobotController rc) throws GameActionException {
 
-        Robot me = null;
-
-        switch (rc.getType()) {
-            case ARCHON:        me = new Archon(rc); break;
-            case MINER:         me = new Miner(rc); break;
-            case SOLDIER:       me = new Soldier(rc); break;
-            case LABORATORY:    me = new Laboratory(rc); break;
-            case WATCHTOWER:    me = new Watchtower(rc); break;
-            case BUILDER:       me = new Builder(rc); break;
-            case SAGE:          me = new Sage(rc); break;
-        }
         // Hello world! Standard output is very useful for debugging.
         // Everything you say here will be directly viewable in your terminal when you run a match!
         System.out.println("I'm a " + rc.getType() + " and I just got created! I have health " + rc.getHealth());
@@ -53,7 +64,19 @@ public strictfp class RobotPlayer {
 
             // Try/catch blocks stop unhandled exceptions, which cause your robot to explode.
             try {
-                me.takeTurn();
+                // The same run() function is called for every robot on your team, even if they are
+                // different types. Here, we separate the control depending on the RobotType, so we can
+                // use different strategies on different robots. If you wish, you are free to rewrite
+                // this into a different control structure!
+                switch (rc.getType()) {
+                    case ARCHON:     Archon.runArchon(rc);  break;
+                    case MINER:      Miner.runMiner(rc);   break;
+                    case SOLDIER:    Soldier.runSoldier(rc); break;
+                    case LABORATORY: // Examplefuncsplayer doesn't use any of these robot types below.
+                    case WATCHTOWER: // You might want to give them a try!
+                    case BUILDER:
+                    case SAGE:       break;
+                }
             } catch (GameActionException e) {
                 // Oh no! It looks like we did something illegal in the Battlecode world. You should
                 // handle GameActionExceptions judiciously, in case unexpected events occur in the game
