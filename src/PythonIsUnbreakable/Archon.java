@@ -3,38 +3,26 @@ package PythonIsUnbreakable;
 import battlecode.common.*;
 import java.util.Random;
 
-/**
- * RobotPlayer is the class that describes your main robot strategy.
- * The run() method inside this class is like your main function: this is what we'll call once your robot
- * is created!
- */
-public strictfp class Archon {
-    static final Random rng = new Random(6147);
-    static int oldlead = 200;
-    static int newlead = 200;
-    /** Array containing all the possible movement directions. */
-    static final Direction[] directions = {
-            Direction.NORTH,
-            Direction.NORTHEAST,
-            Direction.EAST,
-            Direction.SOUTHEAST,
-            Direction.SOUTH,
-            Direction.SOUTHWEST,
-            Direction.WEST,
-            Direction.NORTHWEST,
-    };
+public class Archon extends Robot {
+     int oldlead = 200;
+     int newlead = 200;
 
-    static void runArchon(RobotController rc) throws GameActionException {
+     public Archon(RobotController rc) {
+         super(rc);
+     }
+
+     public void takeTurn() throws GameActionException {
+         super.takeTurn();
         oldlead = newlead;
         newlead = rc.getTeamLeadAmount(rc.getTeam());
         if (rc.getRoundNum() == 1){
 
-            rc.writeSharedArray(1,navi.opposite(rc,rc.getLocation()).x/60+navi.opposite(rc,rc.getLocation()).y%60);
+            rc.writeSharedArray(1,nav.opposite(rc,rc.getLocation()).x/60+nav.opposite(rc,rc.getLocation()).y%60);
         }
         int miners = rc.readSharedArray(0);
         rc.writeSharedArray(0,0);
         // Pick a direction to build in.
-        Direction dir = directions[rng.nextInt(directions.length)];
+        Direction dir = Util.randomDirection();
         boolean buildsoldier = false;
         for (int i = 1;i<11;i++){
             if (rc.readSharedArray(i)!=0){

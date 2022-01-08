@@ -3,31 +3,16 @@ package PythonIsUnbreakable;
 import battlecode.common.*;
 import java.util.Random;
 
-/**
- * RobotPlayer is the class that describes your main robot strategy.
- * The run() method inside this class is like your main function: this is what we'll call once your robot
- * is created!
- */
-public strictfp class Soldier {
-    static final Random rng = new Random(6147);
+public class Soldier extends Robot {
 
-    /** Array containing all the possible movement directions. */
-    static final Direction[] directions = {
-            Direction.NORTH,
-            Direction.NORTHEAST,
-            Direction.EAST,
-            Direction.SOUTHEAST,
-            Direction.SOUTH,
-            Direction.SOUTHWEST,
-            Direction.WEST,
-            Direction.NORTHWEST,
-    };
+     MapLocation gotopos = null;
+     int pos_in_array = 0;
 
-    static MapLocation gotopos = null; 
+     public Soldier(RobotController rc) {
+         super(rc);
+     }
 
-    static int pos_in_array = 0;
-
-    static void runSoldier(RobotController rc) throws GameActionException {
+     public void takeTurn() throws GameActionException {
         detect_enemie.detect_enemie(rc);
         // Try to attack someone
         int radius = rc.getType().actionRadiusSquared;
@@ -89,7 +74,7 @@ public strictfp class Soldier {
                 }
             }
             if (gotopos != null && gotopos.distanceSquaredTo(rc.getLocation())>10){
-                navi.navi(rc,gotopos);
+                nav.navigate(gotopos);
                 if (rc.readSharedArray(pos_in_array) == 0){
                     gotopos = null;
                     pos_in_array = 0;

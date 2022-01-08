@@ -1,10 +1,13 @@
 package PythonIsUnbreakable;
 import battlecode.common.*;
 
+import java.util.Map;
 import java.util.Random;
 
 public class Robot {
     RobotController rc;
+    Navigation nav;
+    MapLocation myloc; // aktuelle eigene Position/MapLocation; wird jede Runde aktualisiert
 
     /** Array containing all the possible movement directions. */
     static final Direction[] directions = {
@@ -28,10 +31,11 @@ public class Robot {
 
     public Robot(RobotController rc) {
         this.rc = rc;
+        this.nav = new Navigation(rc);
 
     }
 
     public void takeTurn() throws GameActionException {
-
+        myloc = rc.getLocation();
     }
 }
