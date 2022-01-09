@@ -10,7 +10,8 @@ import java.util.Random;
  */
 public strictfp class Archon {
     static final Random rng = new Random(6147);
-
+    static int oldlead = 200;
+    static int newlead = 200;
     /** Array containing all the possible movement directions. */
     static final Direction[] directions = {
             Direction.NORTH,
@@ -24,22 +25,39 @@ public strictfp class Archon {
     };
 
     static void runArchon(RobotController rc) throws GameActionException {
+        oldlead = newlead;
+        newlead = rc.getTeamLeadAmount(rc.getTeam());
+        if (rc.getRoundNum() == 1){
+            int unbelegt = 11;
+            for (int i = 1;i<11;i++){
+                int nowarray = rc.readSharedArray(i);
+                if (nowarray == 0){
+                    unbelegt = i;
+                    break;
+                }
+            }
+            MapLocation[] opp = navi.opposite(rc,rc.getLocation());
+            for (int i=0;i<3;i++){
+                if (unbelegt+i<11){
+                    rc.writeSharedArray(unbelegt+i,opp[i].x/60+opp[i].y%60);
+                    rc.writeSharedArray(11+(unbelegt+i-1)/2,8*256+8);
+                }
+            }
+        }
         int miners = rc.readSharedArray(0);
         rc.writeSharedArray(0,0);
         // Pick a direction to build in.
         Direction dir = directions[rng.nextInt(directions.length)];
-        if (rng.nextBoolean()) {
-            // Let's try to build a miner.
-            rc.setIndicatorString("Trying to build a miner");
-            if (rc.canBuildRobot(RobotType.MINER, dir) && miners< 30) {
-                rc.buildRobot(RobotType.MINER, dir);
+        boolean buildsoldier = false;
+        for (int i = 1;i<11;i++){
+            if (rc.readSharedArray(i)!=0){
+                buildsoldier=true;
             }
+        }
+        if (newlead < 10000 && (newlead - oldlead < newlead*0.01 || newlead - oldlead < 3)){
+            if (rc.canBuildRobot(RobotType.MINER,dir)){rc.buildRobot(RobotType.MINER,dir);}
         } else {
-            // Let's try to build a soldier.
-            rc.setIndicatorString("Trying to build a soldier");
-            if (rc.canBuildRobot(RobotType.SOLDIER, dir)) {
-                rc.buildRobot(RobotType.SOLDIER, dir);
-            }
+            if (rc.canBuildRobot(RobotType.SOLDIER,dir)){rc.buildRobot(RobotType.SOLDIER,dir);}
         }
     }
 }
