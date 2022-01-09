@@ -12,6 +12,7 @@ public strictfp class Archon {
     static final Random rng = new Random(6147);
     static int oldlead = 200;
     static int newlead = 200;
+    static boolean builtabuilder = false;
     /** Array containing all the possible movement directions. */
     static final Direction[] directions = {
             Direction.NORTH,
@@ -27,6 +28,11 @@ public strictfp class Archon {
     static void runArchon(RobotController rc) throws GameActionException {
         oldlead = newlead;
         newlead = rc.getTeamLeadAmount(rc.getTeam());
+        MapLocation[] leadpos = rc.senseNearbyLocationsWithLead(RobotType.ARCHON.visionRadiusSquared);
+        int lead = 0;
+        for (int i = 0;i<leadpos.length;i++){
+            lead = lead+rc.senseLead(leadpos[i]);
+        }
         if (rc.getRoundNum() == 1){
             int unbelegt = 11;
             for (int i = 1;i<11;i++){
@@ -54,9 +60,12 @@ public strictfp class Archon {
                 buildsoldier=true;
             }
         }
-        if (newlead < 10000 && (newlead - oldlead < newlead*0.01 || newlead - oldlead < 3)){
+        if (newlead < 10000 && (newlead - oldlead < newlead*0.01 || newlead - oldlead < 3 || lead>= 50)){
             if (rc.canBuildRobot(RobotType.MINER,dir)){rc.buildRobot(RobotType.MINER,dir);}
-        } else {
+        } else if (builtabuilder = false){
+            if (rc.canBuildRobot(RobotType.BUILDER,dir)){rc.buildRobot(RobotType.BUILDER,dir);
+            builtabuilder = true;}
+        }else{
             if (rc.canBuildRobot(RobotType.SOLDIER,dir)){rc.buildRobot(RobotType.SOLDIER,dir);}
         }
     }
