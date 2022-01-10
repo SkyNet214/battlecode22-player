@@ -15,7 +15,6 @@ public class Miner extends Robot {
          super(rc);
      }
 
-<<<<<<< HEAD
      public void takeTurn() throws GameActionException {
          super.takeTurn();
          detect_enemie.detect_enemie(rc);
@@ -57,48 +56,6 @@ public class Miner extends Robot {
                  nav.runaway(r.location);
              }
          }
-=======
-    static MapLocation ziel = null;
-
-    static void runMiner(RobotController rc) throws GameActionException {
-        detect_enemie.detect_enemie(rc);
-        int miner = rc.readSharedArray(0);
-        rc.writeSharedArray(0,miner+1);
-        // Try to mine on squares around us.
-        MapLocation lead = new MapLocation(100,100);
-        boolean foundlead = false;
-        for (int j=1;j<=RobotType.MINER.visionRadiusSquared;j++){
-            MapLocation[] inview=rc.getAllLocationsWithinRadiusSquared(rc.getLocation(),j);
-            for (int i=0;i<inview.length ;i++) {
-                if (rc.senseLead(inview[i])>1){
-                    lead = inview[i];
-                    foundlead = true;
-                    break;
-                }
-            }
-            if (foundlead){
-                ziel = null;
-                break;
-            }
-        }
-        if (foundlead == true && rc.getLocation().isAdjacentTo(lead)){
-            while (rc.canMineLead(lead) && rc.senseLead(lead) > 1){
-                rc.mineLead(lead);
-            }
-        }else if (foundlead == true ){
-            navi.navi(rc,lead);
-        }else if (!(ziel == null)){
-            if (rc.getLocation() == ziel){
-                ziel = null;
-            }else{
-                navi.navi(rc,ziel);
-            }
-        }else {
-            ziel = navi.opposite(rc,rc.getLocation())[rng.nextInt(3)];
-            navi.navi(rc, ziel);
-        }
-        age++;
->>>>>>> main
     }
 }
 
