@@ -10,7 +10,7 @@ import java.util.Random;
  */
 public strictfp class detect_enemie {
     static void detect_enemie(RobotController rc) throws GameActionException{
-        int radius = rc.getType().actionRadiusSquared;
+        int radius = rc.getType().visionRadiusSquared;
         Team opponent = rc.getTeam().opponent();
         Team own = rc.getTeam();
         RobotInfo[] enemies = rc.senseNearbyRobots(radius, opponent);
@@ -26,19 +26,18 @@ public strictfp class detect_enemie {
                         isgood = false;
                     }
                 } else {
-                    if (unbelegt == 11){
-                        unbelegt = i;
-                    }
+                    unbelegt = i;
+                    break;
                 }
             }
             if ((isgood == true) && (unbelegt < 11)){
                 rc.writeSharedArray(unbelegt,pos.x*60+pos.y);
                 if (unbelegt%2 == 1){
-                    rc.writeSharedArray(11+unbelegt/2,rc.readSharedArray(11+unbelegt/2)-rc.readSharedArray(11+unbelegt/2)%256);
+                    rc.writeSharedArray(11+unbelegt/2,rc.readSharedArray(11+unbelegt/2)-rc.readSharedArray(11+unbelegt/2)%256+16*enemies.length);
                 } else {
-                    rc.writeSharedArray(11+unbelegt/2,rc.readSharedArray(11+unbelegt/2)%256);
+                    rc.writeSharedArray(11+unbelegt/2,rc.readSharedArray(11+unbelegt/2)%256+16*enemies.length*256);
                 }
-            } 
+            }
         } else {
             for (int i=1;i<11;i++){
                 int z = rc.readSharedArray(i);
