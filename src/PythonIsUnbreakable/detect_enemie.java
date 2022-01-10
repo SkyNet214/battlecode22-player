@@ -47,5 +47,31 @@ public strictfp class detect_enemie {
                 }
             }
         }
+        for (RobotInfo bot : enemies){
+            if (bot.type == RobotType.ARCHON){
+                boolean notrecorded = true;
+                int free = 0;
+                for (int i = 17;i<20;i++){
+                    if (rc.readSharedArray(i) == 0 && free == 0){
+                        free = i;
+                    }
+                    if (inttopos(rc.readSharedArray(i)) == bot.location){
+                        notrecorded = false;
+                    }
+                }
+                if (notrecorded == true){
+                    rc.writeSharedArray(free,postoint(bot.location));
+                }
+            }
+        }
     }
+
+    static int postoint(MapLocation pos){
+        return pos.x*60+pos.y;
+    }
+    static MapLocation inttopos(int integer){
+        return new MapLocation(integer/60,integer%60);
+    }
+
+
 }

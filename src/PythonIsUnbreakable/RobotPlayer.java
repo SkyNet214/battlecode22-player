@@ -26,9 +26,6 @@ public strictfp class RobotPlayer {
 
         while (true) {
             try {
-                if (rc.getRoundNum() > 1000) { // TODO: ENTFERNEN VOR ABGABE!!!
-                    rc.resign();
-                }
                 me.takeTurn();
                 Clock.yield();
             } catch (GameActionException e) {

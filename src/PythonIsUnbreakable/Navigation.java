@@ -162,6 +162,13 @@ public class Navigation {
         }
     }
 
+    static int postoint(MapLocation pos){
+        return pos.x*60+pos.y;
+    }
+    static MapLocation inttopos(int integer){
+        return new MapLocation(integer/60,integer%60);
+    }
+
     MapLocation[] opposite(RobotController rc,MapLocation pos) throws GameActionException{
         MapLocation[] opp = {new MapLocation(rc.getMapWidth()-pos.x,rc.getMapHeight()-pos.y),new MapLocation(pos.x,rc.getMapHeight()-pos.y),new MapLocation(rc.getMapWidth()-pos.x,pos.y)};
         return opp;

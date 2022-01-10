@@ -124,21 +124,30 @@ public class Soldier extends Robot {
             int[] array_how_oft = {n_north,n_northeast,n_east,n_southeast,n_south,n_southwest,n_west,n_northwest};
             int most_enemies = 0;
             for (int i=0;i<8;i++){
+                if (rc.onTheMap(rc.getLocation().subtract(directions[i]))){
                 if (rc.senseRobotAtLocation(rc.getLocation().subtract(directions[i]))==null){
                     if (array_how_oft[i] > array_how_oft[most_enemies]){
                         most_enemies = i;
                     }
-                }
+                }}
             }
             if (rc.canMove(directions[most_enemies])){
                 rc.move(directions[most_enemies]);
             }
         } else {
-            // Also try to move randomly.
-            Direction dir = directions[rng.nextInt(directions.length)];
-            if (rc.canMove(dir)) {
-                rc.move(dir);
-                System.out.println("I moved!");
+            int closest = Integer.MAX_VALUE;
+            RobotInfo closestbot = null;
+            for (RobotInfo bot : rc.senseNearbyRobots(20, rc.getTeam())) {
+                if (bot.location.distanceSquaredTo(rc.getLocation()) <= closest) {
+                    closest = bot.location.distanceSquaredTo(rc.getLocation());
+                    closestbot = bot;
+                }
+            }
+            if (closestbot != null){
+                nav.runaway(closestbot.location);
+            }else{
+                MapLocation ziel = nav.opposite(rc,rc.getLocation())[rng.nextInt(3)];
+                nav.navigate(ziel);
             }
         }
     }
