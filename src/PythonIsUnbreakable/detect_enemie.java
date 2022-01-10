@@ -37,7 +37,7 @@ public strictfp class detect_enemie {
                 } else {
                     rc.writeSharedArray(11+unbelegt/2,rc.readSharedArray(11+unbelegt/2)%256+16*enemies.length*256);
                 }
-            } 
+            }
         } else {
             for (int i=1;i<11;i++){
                 int z = rc.readSharedArray(i);
