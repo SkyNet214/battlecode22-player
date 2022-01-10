@@ -5,14 +5,14 @@ import java.util.Random;
 
 public class Soldier extends Robot {
 
-     MapLocation gotopos = null;
-     int pos_in_array = 0;
+    MapLocation gotopos = null;
+    int pos_in_array = 0;
 
-     public Soldier(RobotController rc) {
-         super(rc);
-     }
+    public Soldier(RobotController rc) {
+        super(rc);
+    }
 
-     public void takeTurn() throws GameActionException {
+    public void takeTurn() throws GameActionException {
         detect_enemie.detect_enemie(rc);
         // Try to attack someone
         int radius = rc.getType().actionRadiusSquared;
@@ -36,7 +36,7 @@ public class Soldier extends Robot {
                         if (part_of_max_health > enemies[i].health/enemies[i].type.health){
                             toAttack = enemies[i].location;
                             part_of_max_health = enemies[i].health/enemies[i].type.health;
-                    }}
+                        }}
                 }
                     if (!military){
                         if (part_of_max_health > enemies[i].health/enemies[i].type.health) {
@@ -50,37 +50,48 @@ public class Soldier extends Robot {
                 rc.attack(toAttack);
             }
         }else{
+            boolean new_goal = false;
             if (gotopos == null){
+                new_goal = true;
                 int smallest = 10000;
                 for (int i = 1;i<11;i++){
                     int nowarray = rc.readSharedArray(i);
                     if (i%2 == 1){
                         int kommen = rc.readSharedArray(11+(i-1)/2)%256;
-                        if (kommen < 31 && nowarray != 0 && new MapLocation(nowarray/60,nowarray%60).distanceSquaredTo(rc.getLocation()) <= smallest){
+                        if (kommen > 0 && nowarray != 0 && new MapLocation(nowarray/60,nowarray%60).distanceSquaredTo(rc.getLocation()) <= smallest){
                             smallest = new MapLocation(nowarray/60,nowarray%60).distanceSquaredTo(rc.getLocation());
                             gotopos = new MapLocation(nowarray/60,nowarray%60);
                             pos_in_array = i;
-                            rc.writeSharedArray(11+(i-1)/2,rc.readSharedArray(11+(i-1)/2)+1);
+                            rc.writeSharedArray(11+(i-1)/2,rc.readSharedArray(11+(i-1)/2)-1);
                         }
                     } else {
                         int kommen = rc.readSharedArray(11+(i-1)/2)/256;
-                        if (kommen < 31 && nowarray != 0 && new MapLocation(nowarray/60,nowarray%60).distanceSquaredTo(rc.getLocation()) <= smallest){
+                        if (kommen > 0 && nowarray != 0 && new MapLocation(nowarray/60,nowarray%60).distanceSquaredTo(rc.getLocation()) <= smallest){
                             smallest = new MapLocation(nowarray/60,nowarray%60).distanceSquaredTo(rc.getLocation());
                             gotopos = new MapLocation(nowarray/60,nowarray%60);
                             pos_in_array = i;
-                            rc.writeSharedArray(11+(i-1)/2,rc.readSharedArray(11+(i-1)/2)+256);
+                            rc.writeSharedArray(11+(i-1)/2,rc.readSharedArray(11+(i-1)/2)-256);
                         }
                     }
                 }
             }
             if (gotopos != null && gotopos.distanceSquaredTo(rc.getLocation())>10){
                 nav.navigate(gotopos);
+                if (new_goal){
+                    if (pos_in_array%2 == 1){
+                        rc.writeSharedArray(11+(pos_in_array-1)/2,rc.readSharedArray(11+(pos_in_array-1)/2)-1);
+                    }else {
+                        rc.writeSharedArray(11+(pos_in_array-1)/2,rc.readSharedArray(11+(pos_in_array-1)/2)-256);
+                    }
+                }
                 if (rc.readSharedArray(pos_in_array) == 0){
                     gotopos = null;
                     pos_in_array = 0;
                 }
             }
         }
+        radius = rc.getType().visionRadiusSquared;
+        enemies = rc.senseNearbyRobots(radius, opponent);
         if (enemies.length >0){
             int n_north = 0;
             int n_northeast = 0;
@@ -132,7 +143,6 @@ public class Soldier extends Robot {
         }
     }
 }
-
 
 
 

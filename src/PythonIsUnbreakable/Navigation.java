@@ -27,7 +27,7 @@ public class Navigation {
             return false;
         }
     }
-    
+
     public Direction rotate(Direction dir,int grade) {
         int pos = -1;
         for(int i = 0; i < Util.directions.length; i++) {
@@ -162,7 +162,8 @@ public class Navigation {
         }
     }
 
-    MapLocation opposite(RobotController rc,MapLocation pos) throws GameActionException{
-        return new MapLocation(rc.getMapWidth()-pos.x,rc.getMapHeight()-pos.y);
+    MapLocation[] opposite(RobotController rc,MapLocation pos) throws GameActionException{
+        MapLocation[] opp = {new MapLocation(rc.getMapWidth()-pos.x,rc.getMapHeight()-pos.y),new MapLocation(pos.x,rc.getMapHeight()-pos.y),new MapLocation(rc.getMapWidth()-pos.x,pos.y)};
+        return opp;
     }
 }
