@@ -7,7 +7,8 @@ public class Soldier extends Robot {
 
     MapLocation gotopos = null;
     int pos_in_array = 0;
-
+    static boolean ordered_another = false;
+    static int old_health = 50;
     public Soldier(RobotController rc) {
         super(rc);
     }
@@ -54,23 +55,21 @@ public class Soldier extends Robot {
             if (gotopos == null){
                 new_goal = true;
                 int smallest = 10000;
-                for (int i = 1;i<11;i++){
+                for (int i = 1;i<17;i++){
                     int nowarray = rc.readSharedArray(i);
                     if (i%2 == 1){
-                        int kommen = rc.readSharedArray(11+(i-1)/2)%256;
+                        int kommen = rc.readSharedArray(17+(i-1)/2)%256;
                         if (kommen > 0 && nowarray != 0 && new MapLocation(nowarray/60,nowarray%60).distanceSquaredTo(rc.getLocation()) <= smallest){
                             smallest = new MapLocation(nowarray/60,nowarray%60).distanceSquaredTo(rc.getLocation());
                             gotopos = new MapLocation(nowarray/60,nowarray%60);
                             pos_in_array = i;
-                            rc.writeSharedArray(11+(i-1)/2,rc.readSharedArray(11+(i-1)/2)-1);
                         }
                     } else {
-                        int kommen = rc.readSharedArray(11+(i-1)/2)/256;
+                        int kommen = rc.readSharedArray(17+(i-1)/2)/256;
                         if (kommen > 0 && nowarray != 0 && new MapLocation(nowarray/60,nowarray%60).distanceSquaredTo(rc.getLocation()) <= smallest){
                             smallest = new MapLocation(nowarray/60,nowarray%60).distanceSquaredTo(rc.getLocation());
                             gotopos = new MapLocation(nowarray/60,nowarray%60);
                             pos_in_array = i;
-                            rc.writeSharedArray(11+(i-1)/2,rc.readSharedArray(11+(i-1)/2)-256);
                         }
                     }
                 }
@@ -79,17 +78,25 @@ public class Soldier extends Robot {
                 nav.navigate(gotopos);
                 if (new_goal){
                     if (pos_in_array%2 == 1){
-                        rc.writeSharedArray(11+(pos_in_array-1)/2,rc.readSharedArray(11+(pos_in_array-1)/2)-1);
+                        rc.writeSharedArray(17+(pos_in_array-1)/2,rc.readSharedArray(17+(pos_in_array-1)/2)-1);
                     }else {
-                        rc.writeSharedArray(11+(pos_in_array-1)/2,rc.readSharedArray(11+(pos_in_array-1)/2)-256);
+                        rc.writeSharedArray(17+(pos_in_array-1)/2,rc.readSharedArray(17+(pos_in_array-1)/2)-256);
                     }
                 }
                 if (rc.readSharedArray(pos_in_array) == 0){
                     gotopos = null;
                     pos_in_array = 0;
+                    ordered_another = false;
+                }else if ((rc.readSharedArray(25)/(2^pos_in_array))%2 == 0){
+                    rc.writeSharedArray(25,rc.readSharedArray(25)+2^pos_in_array);
                 }
             }
         }
+        if (gotopos != null && 2.5*rc.getHealth() < old_health && !ordered_another){
+            ordered_another = true;
+            rc.writeSharedArray(17+(pos_in_array-1)/2,rc.readSharedArray(17+(pos_in_array-1)/2)+1);
+        }
+        old_health = rc.getHealth();
         radius = rc.getType().visionRadiusSquared;
         enemies = rc.senseNearbyRobots(radius, opponent);
         if (enemies.length >0){

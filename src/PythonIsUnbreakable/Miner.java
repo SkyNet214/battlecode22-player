@@ -11,7 +11,9 @@ import java.util.Random;
 public class Miner extends Robot {
     int age = 0;
     MapLocation ziel = null;
-
+    static int not_moved_rounds = 0;
+    static MapLocation last_pos = new MapLocation(100,100);
+    static boolean low_cooldown = false;
     public Miner(RobotController rc) {
         super(rc);
     }
@@ -45,14 +47,26 @@ public class Miner extends Robot {
         }else if (foundlead == true ){
             nav.navigate(lead);
         }else if (!(ziel == null)){
-            if (rc.getLocation() == ziel){
-                ziel = null;
+            if (not_moved_rounds < 5){
+                if (rc.getLocation() == ziel){
+                    ziel = null;
+                }else{
+                    nav.navigate(ziel);
+                }
             }else{
-                nav.navigate(ziel);
+                int x = ((2*rc.getLocation().x)/rc.getMapWidth())*(rc.getMapWidth()/2)+rng.nextInt(rc.getMapWidth()/2);
+                int y = ((2*rc.getLocation().y)/rc.getMapHeight())*(rc.getMapHeight()/2)+rng.nextInt(rc.getMapHeight()/2);
+                ziel = new MapLocation(x,y);
+                not_moved_rounds = 0;
             }
         }else {
             ziel = nav.opposite(rc,rc.getLocation())[rng.nextInt(3)];
-            nav.navigate(ziel);
+            nav.navigate( ziel);
+        }
+        if (rc.getMovementCooldownTurns() <= 1){
+            low_cooldown = true;
+        }else{
+            low_cooldown = false;
         }
         age++;
     }

@@ -15,14 +15,22 @@ public strictfp class detect_enemie {
         Team own = rc.getTeam();
         RobotInfo[] enemies = rc.senseNearbyRobots(radius, opponent);
         RobotInfo[] friends = rc.senseNearbyRobots(radius, own);
-        MapLocation pos = rc.getLocation();
         if (enemies.length > friends.length){
+            int x_enemie = 0;
+            int y_enemie = 0;
+            for (int i=0;i<enemies.length;i++){
+                x_enemie = x_enemie + enemies[i].location.x;
+                y_enemie = y_enemie + enemies[i].location.y;
+            }
+            x_enemie = x_enemie/enemies.length;
+            y_enemie = y_enemie/enemies.length;
+            MapLocation pos = new MapLocation(x_enemie,y_enemie);
             boolean isgood = true;
             int unbelegt = 11;
-            for (int i = 1;i<11;i++){
+            for (int i = 1;i<17;i++){
                 int nowarray = rc.readSharedArray(i);
                 if (!(nowarray == 0)){
-                    if (new MapLocation(nowarray/60,nowarray%60).distanceSquaredTo(pos) <= 100){
+                    if (new MapLocation(nowarray/60,nowarray%60).distanceSquaredTo(pos) <= 50){
                         isgood = false;
                     }
                 } else {
@@ -30,16 +38,17 @@ public strictfp class detect_enemie {
                     break;
                 }
             }
-            if ((isgood == true) && (unbelegt < 11)){
+            if ((isgood == true) && (unbelegt < 17)){
                 rc.writeSharedArray(unbelegt,pos.x*60+pos.y);
                 if (unbelegt%2 == 1){
-                    rc.writeSharedArray(11+unbelegt/2,rc.readSharedArray(11+unbelegt/2)-rc.readSharedArray(11+unbelegt/2)%256+16*enemies.length);
+                    rc.writeSharedArray(17+(unbelegt-1)/2,rc.readSharedArray(17+(unbelegt-1)/2)-rc.readSharedArray(17+(unbelegt-1)/2)%256+16*enemies.length);
                 } else {
-                    rc.writeSharedArray(11+unbelegt/2,rc.readSharedArray(11+unbelegt/2)%256+16*enemies.length*256);
+                    rc.writeSharedArray(17+(unbelegt-1)/2,rc.readSharedArray(17+(unbelegt-1)/2)%256+16*enemies.length*256);
                 }
-            }
+            } 
         } else {
-            for (int i=1;i<11;i++){
+            MapLocation pos = rc.getLocation();
+            for (int i=1;i<17;i++){
                 int z = rc.readSharedArray(i);
                 MapLocation ziel = new MapLocation(z/60,z%60);
                 if (ziel.distanceSquaredTo(pos) < 5){
@@ -51,7 +60,7 @@ public strictfp class detect_enemie {
             if (bot.type == RobotType.ARCHON){
                 boolean notrecorded = true;
                 int free = 0;
-                for (int i = 17;i<20;i++){
+                for (int i = 27;i<30;i++){
                     if (rc.readSharedArray(i) == 0 && free == 0){
                         free = i;
                     }
