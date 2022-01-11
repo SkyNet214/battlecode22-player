@@ -27,7 +27,7 @@ public strictfp class RobotPlayer {
         while (true) {
             try {
                 me.takeTurn();
-                Clock.yield();
+                //Clock.yield();
             } catch (GameActionException e) {
                 // Oh no! It looks like we did something illegal in the Battlecode world. You should
                 // handle GameActionExceptions judiciously, in case unexpected events occur in the game
