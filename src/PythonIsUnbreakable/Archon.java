@@ -64,7 +64,7 @@ public class Archon extends Robot {
             soldiersneeded += rc.readSharedArray(i)%256;
         }
         if (soldiersneeded == 0){soldiersneeded = 2;}
-        if (newlead < 200 && (newlead - oldlead < newlead*0.01 || newlead - oldlead < 3 || lead>= 50)){
+        if (newlead - oldlead < newlead*0.01 || newlead - oldlead < 3 || lead>= 50){
             if (rc.canBuildRobot(RobotType.MINER,dir)){rc.buildRobot(RobotType.MINER,dir);}
         } else if (builtabuilder == false){
             if (rc.canBuildRobot(RobotType.BUILDER,dir)){rc.buildRobot(RobotType.BUILDER,dir);
