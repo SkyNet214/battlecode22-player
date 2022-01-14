@@ -64,13 +64,33 @@ public class Archon extends Robot {
             soldiersneeded += rc.readSharedArray(i)%256;
         }
         if (soldiersneeded == 0){soldiersneeded = 2;}
-        if (newlead - oldlead < newlead*0.01 || newlead - oldlead < 3 || lead>= 50){
-            if (rc.canBuildRobot(RobotType.MINER,dir)){rc.buildRobot(RobotType.MINER,dir);}
-        } else if (builtabuilder == false){
-            if (rc.canBuildRobot(RobotType.BUILDER,dir)){rc.buildRobot(RobotType.BUILDER,dir);
-                builtabuilder = true;}
-        }else if (soldiersneeded > soldiers){
-            if (rc.canBuildRobot(RobotType.SOLDIER,dir)){rc.buildRobot(RobotType.SOLDIER,dir);soldiers++;}
+
+        //System.out.println(new26-old26%);
+        if ((new26-old26)%myarchonnum != 0){
+            if (0.02*rc.getMapWidth()*rc.getMapHeight()/10 >= rc.readSharedArray(0)){
+                if (rc.canBuildRobot(RobotType.MINER,dir)){rc.buildRobot(RobotType.MINER,dir);}
+            } else if (builtabuilder == false){
+                if (rc.canBuildRobot(RobotType.BUILDER,dir)){rc.buildRobot(RobotType.BUILDER,dir);
+                    builtabuilder = true;}
+            }else if (soldiersneeded > soldiers){
+                if (rc.canBuildRobot(RobotType.SOLDIER,dir)){rc.buildRobot(RobotType.SOLDIER,dir);soldiers++;}
+            }else{
+                RobotInfo[] bots = rc.senseNearbyRobots(myloc,20,rc.getTeam());
+                for (RobotInfo bot:bots){
+                    if (bot.health < bot.type.health && rc.canRepair(bot.location)){
+                        rc.repair(bot.location);
+                    }
+                }
+            }
+        }else{
+            if (rc.getMode() == RobotMode.TURRET){
+                rc.setIndicatorDot(myloc,0,255,0);
+                if (rc.senseNearbyLocationsWithLead(myloc,34,2).length/5 >= 1){
+                    if (rc.canBuildRobot(RobotType.MINER,dir)){rc.buildRobot(RobotType.MINER,dir);}
+                }else{
+                    if (rc.canTransform()){rc.transform();}
+                }
+            }
         }
     }
 }
