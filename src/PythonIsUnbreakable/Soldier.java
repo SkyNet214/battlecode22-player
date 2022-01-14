@@ -15,6 +15,10 @@ public class Soldier extends Robot {
 
     public void takeTurn() throws GameActionException {
         detect_enemie.detect_enemie(rc);
+
+        int soldier = rc.readSharedArray(0);
+        rc.writeSharedArray(26,soldier+1);
+
         // Try to attack someone
         int radius = rc.getType().actionRadiusSquared;
         Team opponent = rc.getTeam().opponent();

@@ -6,7 +6,11 @@ import java.util.Random;
 public class Archon extends Robot {
     int oldlead = 200;
     int newlead = 200;
+    int new26 = 0;
+    int old26 = 0;
     boolean builtabuilder = false;
+    int soldiers = 0;
+    int myarchonnum = 0;
 
     public Archon(RobotController rc) {
         super(rc);
@@ -14,6 +18,14 @@ public class Archon extends Robot {
 
     public void takeTurn() throws GameActionException {
         super.takeTurn();
+
+        if (rc.getRoundNum() == 1){
+            myarchonnum = rc.readSharedArray(26)+1;
+        }
+        old26 = new26;
+        new26 = rc.readSharedArray(26)+myarchonnum;
+        rc.writeSharedArray(26,new26);
+
         oldlead = newlead;
         newlead = rc.getTeamLeadAmount(rc.getTeam());
         MapLocation[] leadpos = rc.senseNearbyLocationsWithLead(RobotType.ARCHON.visionRadiusSquared);
@@ -39,22 +51,26 @@ public class Archon extends Robot {
             }
         }
         int miners = rc.readSharedArray(0);
-        rc.writeSharedArray(0,0);
+        if (new26-old26%myarchonnum == 0){
+            rc.writeSharedArray(0,0);
+            rc.writeSharedArray(27,0);
+        }
         // Pick a direction to build in.
         Direction dir = directions[rng.nextInt(directions.length)];
-        boolean buildsoldier = false;
-        for (int i = 1;i<11;i++){
-            if (rc.readSharedArray(i)!=0){
-                buildsoldier=true;
-            }
+
+        int soldiersneeded = 0;
+        for (int i = 17;i<24;i++){
+            soldiersneeded += rc.readSharedArray(i)/256;
+            soldiersneeded += rc.readSharedArray(i)%256;
         }
+        if (soldiersneeded == 0){soldiersneeded = 2;}
         if (newlead < 200 && (newlead - oldlead < newlead*0.01 || newlead - oldlead < 3 || lead>= 50)){
             if (rc.canBuildRobot(RobotType.MINER,dir)){rc.buildRobot(RobotType.MINER,dir);}
         } else if (builtabuilder == false){
             if (rc.canBuildRobot(RobotType.BUILDER,dir)){rc.buildRobot(RobotType.BUILDER,dir);
                 builtabuilder = true;}
-        }else{
-            if (rc.canBuildRobot(RobotType.SOLDIER,dir)){rc.buildRobot(RobotType.SOLDIER,dir);}
+        }else if (soldiersneeded > soldiers){
+            if (rc.canBuildRobot(RobotType.SOLDIER,dir)){rc.buildRobot(RobotType.SOLDIER,dir);soldiers++;}
         }
     }
 }
