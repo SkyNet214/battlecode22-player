@@ -30,7 +30,7 @@ public strictfp class detect_enemie {
             for (int i = 1;i<17;i++){
                 int nowarray = rc.readSharedArray(i);
                 if (!(nowarray == 0)){
-                    if (new MapLocation(nowarray/60,nowarray%60).distanceSquaredTo(pos) <= 50){
+                    if (inttopos(nowarray).distanceSquaredTo(pos) <= 50){
                         isgood = false;
                     }
                 } else {
@@ -39,7 +39,7 @@ public strictfp class detect_enemie {
                 }
             }
             if ((isgood == true) && (unbelegt < 17)){
-                rc.writeSharedArray(unbelegt,pos.x*60+pos.y);
+                rc.writeSharedArray(unbelegt,postoint(pos));
                 if (unbelegt%2 == 1){
                     rc.writeSharedArray(17+(unbelegt-1)/2,rc.readSharedArray(17+(unbelegt-1)/2)-rc.readSharedArray(17+(unbelegt-1)/2)%256+16*enemies.length);
                 } else {
@@ -50,7 +50,7 @@ public strictfp class detect_enemie {
             MapLocation pos = rc.getLocation();
             for (int i=1;i<17;i++){
                 int z = rc.readSharedArray(i);
-                MapLocation ziel = new MapLocation(z/60,z%60);
+                MapLocation ziel = inttopos(z);
                 if (ziel.distanceSquaredTo(pos) < 5){
                     rc.writeSharedArray(i,0);
                 }
