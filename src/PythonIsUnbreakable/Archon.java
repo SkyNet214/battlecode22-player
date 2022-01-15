@@ -34,6 +34,7 @@ public class Archon extends Robot {
             lead = lead+rc.senseLead(leadpos[i]);
         }
         if (rc.getRoundNum() == 1){
+
             int unbelegt = 11;
             for (int i = 1;i<11;i++){
                 int nowarray = rc.readSharedArray(i);
@@ -63,16 +64,15 @@ public class Archon extends Robot {
             soldiersneeded += rc.readSharedArray(i)/256;
             soldiersneeded += rc.readSharedArray(i)%256;
         }
-        if (soldiersneeded == 0){soldiersneeded = 2;}
+        soldiersneeded = soldiersneeded+10;
 
-        //System.out.println(new26-old26%);
-        if ((new26-old26)%myarchonnum != 0){
+        if ( true ){
             if (0.02*rc.getMapWidth()*rc.getMapHeight()/10 >= rc.readSharedArray(0)){
                 if (rc.canBuildRobot(RobotType.MINER,dir)){rc.buildRobot(RobotType.MINER,dir);}
             } else if (builtabuilder == false){
                 if (rc.canBuildRobot(RobotType.BUILDER,dir)){rc.buildRobot(RobotType.BUILDER,dir);
                     builtabuilder = true;}
-            }else if (soldiersneeded > soldiers){
+            }else if (soldiersneeded > soldiers*1.2){
                 if (rc.canBuildRobot(RobotType.SOLDIER,dir)){rc.buildRobot(RobotType.SOLDIER,dir);soldiers++;}
             }else{
                 RobotInfo[] bots = rc.senseNearbyRobots(myloc,20,rc.getTeam());
