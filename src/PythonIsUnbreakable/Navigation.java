@@ -89,6 +89,19 @@ public class Navigation {
         return false;
     }
 
+    boolean navigate(Direction dir) throws GameActionException {
+        if (failed >= 5) {
+            failed = 0;
+        }
+        if (tryMove(dir)) { if (failed >= 1) { failed -= 1; } return true; }
+        if (tryMove(dir.rotateRight())) { failed += 1; return true; }
+        if (tryMove(dir.rotateLeft())) { failed += 1; return true; }
+        if (tryMove(dir.rotateRight().rotateRight())) { failed += 1; return true; }
+        if (tryMove(dir.rotateLeft().rotateLeft())) { failed += 1; return true; }
+        failed += 1;
+        return false;
+    }
+
     boolean runaway2(MapLocation loc) throws GameActionException {
         if (loc != null) {
             MapLocation myloc = rc.getLocation();
@@ -136,7 +149,17 @@ public class Navigation {
         if (rc.canMove(scoutDir)) {
             rc.move(scoutDir);
             System.out.println("scouted towards " + scoutDir);
-        } else {
+        } else if (rc.isMovementReady()) {
+            scoutDir = Util.randomDirection();
+            System.out.println("changed scouting direction to " + scoutDir);
+        }
+    }
+
+    void scout2() throws GameActionException {
+
+        if (navigate(scoutDir)) {
+            System.out.println("scouted towards " + scoutDir);
+        } else if (rc.isMovementReady()) {
             scoutDir = Util.randomDirection();
             System.out.println("changed scouting direction to " + scoutDir);
         }
