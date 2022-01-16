@@ -23,6 +23,13 @@ public class Miner extends Robot {
 
     public void takeTurn() throws GameActionException {
         super.takeTurn();
+
+        //NICHT WEGMACHEN
+        int miners = rc.readSharedArray(0);
+        rc.writeSharedArray(0,miners+1);
+        //NICHT WEGMACHEN
+
+
         // suche freie pb felder
         MapLocation leadTiles[] = rc.senseNearbyLocationsWithLead(RobotType.MINER.visionRadiusSquared);
         for (MapLocation l : leadTiles) {
@@ -109,11 +116,14 @@ public class Miner extends Robot {
     }
 
     boolean tryMineLead(MapLocation loc) throws GameActionException {
-        if (rc.canMineLead(loc)) {
-            rc.mineLead(loc);
-            return true;
+        boolean returnval = false;
+        for (int i = 1;i<rc.senseLead(loc);i++){
+            if (rc.canMineLead(loc)) {
+                returnval = true;
+                rc.mineLead(loc);
+            }
         }
-        return false;
+        return returnval;
     }
 
     boolean isOccupied(MapLocation leadTile) throws GameActionException {
