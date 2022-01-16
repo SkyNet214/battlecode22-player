@@ -26,12 +26,12 @@ public class Miner extends Robot {
         // suche freie pb felder
         MapLocation leadTiles[] = rc.senseNearbyLocationsWithLead(RobotType.MINER.visionRadiusSquared);
         for (MapLocation l : leadTiles) {
-            if (freeLeadTiles.containsKey(l)) {
+            /*if (freeLeadTiles.containsKey(l)) {
                 if (!isOccupied(l)) {
                     freeLeadTiles.remove(l);
                 }
-            } else if (!isOccupied(l)){
-                freeLeadTiles.put(l, 0);
+            } else */if (!isOccupied(l)){
+                freeLeadTiles.put(l, rc.senseLead(l));
             }
         }
 
@@ -62,7 +62,7 @@ public class Miner extends Robot {
                     tryMineLead(target);
                 } else {
                     // wenn nur noch 1 pb übrig ist, dann setzte denn cooldown vom feld auf 100 und setze target und optimal zurück
-                    freeLeadTiles.put(target, 80);
+                    freeLeadTiles.put(target, 1);
                     target = null;
                     optimal = null;
                 }
@@ -74,18 +74,18 @@ public class Miner extends Robot {
 
             // falls keine freien pb felder bekannt sind
             if (!freeLeadTiles.isEmpty()) {
-                // suche alle pb felder mit cooldown von 0
+                // suche alle pb felder mit min 4 pb
                 ArrayList<MapLocation> readyTiles = new ArrayList<>();
                 for (MapLocation l : freeLeadTiles.keySet()) {
-                    if (freeLeadTiles.get(l) <= 0) {
+                    if (freeLeadTiles.get(l) >= 4) {
                         readyTiles.add(l);
                     }
                 }
-                // suche das nächste pb feld mit cooldown von 0
+                // suche das nächste pb feld mit max pb
                 if (readyTiles.size() > 0) {
                     target = readyTiles.get(0);
                     for (MapLocation l : readyTiles) {
-                        if (myloc.distanceSquaredTo(l) < myloc.distanceSquaredTo(target)) {
+                        if ((freeLeadTiles.get(l) / (myloc.distanceSquaredTo(l) + 1)) < (freeLeadTiles.get(target) / (myloc.distanceSquaredTo(target) + 1))) {
                             target = l;
                         }
                     }
@@ -103,7 +103,7 @@ public class Miner extends Robot {
         for (MapLocation l : freeLeadTiles.keySet()) {
             int val = freeLeadTiles.get(l);
             if (val > 0) {
-                freeLeadTiles.put(l, (val-1));
+                freeLeadTiles.put(l, val+(3/40));
             }
         }
     }
