@@ -51,6 +51,15 @@ public class Miner extends Robot {
         if (target != null) {
             // FALL 1: target ist bekannt
 
+            //schlechter fix vom miner mint nicht problem
+            for (Direction d : Util.directionswithcenter) {
+                MapLocation leadpos = myloc.add(d);
+                if (rc.onTheMap(leadpos)) {
+                    tryMineLead(leadpos);
+                }
+            }
+
+
             // wenn optimal unbekannt ist und die umgebung von target in sichtweite ist, dann finde optimal
             if (optimal == null && rc.canSenseLocation(target.add(myloc.directionTo(target)))) {
                 optimal = findOptimalMiningSpot(target);
@@ -135,7 +144,7 @@ public class Miner extends Robot {
 
     MapLocation findOptimalMiningSpot(MapLocation leadTile) throws GameActionException {
         MapLocation result = leadTile;
-        for (Direction d : Util.directions) {
+        for (Direction d : Util.directionswithcenter) {
             MapLocation toCheck = leadTile.add(d);
             if (rc.onTheMap(toCheck) && (rc.senseRubble(toCheck) < rc.senseRubble(result))) {
                 result = leadTile.add(d);

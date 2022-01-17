@@ -65,9 +65,7 @@ public class Archon extends Robot {
             soldiersneeded += rc.readSharedArray(i)%256;
         }
         soldiersneeded = soldiersneeded+10;
-        if (rc.readSharedArray(28) == rc.getID()){
-
-
+        if (rc.readSharedArray(28) == rc.getID() && false){
             MapLocation parkplatz = new MapLocation(0,0);
             boolean kannparken = false;
             for (int i = 1;i<16;i++){
@@ -79,9 +77,9 @@ public class Archon extends Robot {
             }
 
             if (rc.getMode() == RobotMode.TURRET){
-                if (rc.senseNearbyLocationsWithLead(myloc,34,2).length/5 >= 1){
+                if (rc.senseNearbyLocationsWithLead(myloc,34,2).length/2 >= 1){
                     if (rc.canBuildRobot(RobotType.MINER,dir)){rc.buildRobot(RobotType.MINER,dir);}
-                }else if (soldiersneeded > soldiers*1.2){
+                }else if (soldiersneeded > soldiers){
                     if (rc.canBuildRobot(RobotType.SOLDIER,dir)){rc.buildRobot(RobotType.SOLDIER,dir);soldiers++;}
                 }else if (kannparken){
                     if (myloc.distanceSquaredTo(parkplatz) >= 80 ){
@@ -99,12 +97,12 @@ public class Archon extends Robot {
             }
             System.out.println("\n");
         }else{
-            if (0.02*rc.getMapWidth()*rc.getMapHeight()/10 >= rc.readSharedArray(0)){
+            if (0.02*rc.getMapWidth()*rc.getMapHeight()/10 >= rc.readSharedArray(0) || (rc.senseNearbyLocationsWithLead(myloc,34,50).length/2 >= 1)){
                 if (rc.canBuildRobot(RobotType.MINER,dir)){rc.buildRobot(RobotType.MINER,dir);}
             } else if (builtabuilder == false){
                 if (rc.canBuildRobot(RobotType.BUILDER,dir)){rc.buildRobot(RobotType.BUILDER,dir);
                     builtabuilder = true;}
-            }else if (soldiersneeded > soldiers*1.2){
+            }else if (soldiersneeded*1.2 > soldiers){
                 if (rc.canBuildRobot(RobotType.SOLDIER,dir)){rc.buildRobot(RobotType.SOLDIER,dir);soldiers++;}
             }else{
                 RobotInfo[] bots = rc.senseNearbyRobots(myloc,20,rc.getTeam());
