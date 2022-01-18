@@ -65,53 +65,55 @@ public class Navigation {
             int y = 2+Util.directions[d1].getDeltaY();
             int cooldown1 = 0 + (int)((1F+(rubble[x])[y])*base_cooldown);
             MapLocation p1 = myloc.add(Util.directions[d1]);
-            if (rc.senseRobotAtLocation(p1)==null && rc.canSenseLocation(p1)){
-                if (d1%2 == 0){
-                    for (int a=-1;a<=1;a++){
-                        int d2 = d1 + a;
-                        if (d2>7){
-                            d2 = d2 - 8;
-                        }else if (d2<0){
-                            d2 = d2 + 8;
+            if (rc.onTheMap(p1)){
+                if (rc.senseRobotAtLocation(p1)==null && rc.canSenseLocation(p1)){
+                    if (d1%2 == 0){
+                        for (int a=-1;a<=1;a++){
+                            int d2 = d1 + a;
+                            if (d2>7){
+                                d2 = d2 - 8;
+                            }else if (d2<0){
+                                d2 = d2 + 8;
+                            }
+                            int p1_2 = x+Util.directions[d2].getDeltaX();
+                            int p2_2 = y+Util.directions[d2].getDeltaY();
+                            int cooldown2;
+                            MapLocation p2;
+                            if (p1.equals(loc)){
+                                cooldown2 = cooldown1;
+                                p2 = p1;
+                            }else{
+                                cooldown2 = cooldown1 + (int)((1F+(rubble[p1_2])[p2_2])*base_cooldown);
+                                p2 = p1.add(Util.directions[d2]);
+                            }
+                            if (most_efficiant<((float)((start_distance-loc.distanceSquaredTo(p2)))/((float)cooldown2)) && rc.canSenseLocation(p2)){
+                                w = d1;
+                                most_efficiant = ((float)((start_distance-loc.distanceSquaredTo(p2)))/((float)cooldown2));
+                            }
                         }
-                        int p1_2 = x+Util.directions[d2].getDeltaX();
-                        int p2_2 = y+Util.directions[d2].getDeltaY();
-                        int cooldown2;
-                        MapLocation p2;
-                        if (p1.equals(loc)){
-                            cooldown2 = cooldown1;
-                            p2 = p1;
-                        }else{
-                            cooldown2 = cooldown1 + (int)((1F+(rubble[p1_2])[p2_2])*base_cooldown);
-                            p2 = p1.add(Util.directions[d2]);
-                        }
-                        if (most_efficiant<((float)((start_distance-loc.distanceSquaredTo(p2)))/((float)cooldown2)) && rc.canSenseLocation(p2)){
-                            w = d1;
-                            most_efficiant = ((float)((start_distance-loc.distanceSquaredTo(p2)))/((float)cooldown2));
-                        }
-                    }
-                }else{
-                    for (int a=-2;a<=2;a++){
-                        int d2 = d1 + a;
-                        if (d2>7){
-                            d2 = d2 - 8;
-                        }else if (d2<0){
-                            d2 = d2 + 8;
-                        }
-                        int p1_2 = x+Util.directions[d2].getDeltaX();
-                        int p2_2 = y+Util.directions[d2].getDeltaY();
-                        int cooldown2;
-                        MapLocation p2;
-                        if (p1.equals(loc)){
-                            cooldown2 = cooldown1;
-                            p2 = p1;
-                        }else{
-                            cooldown2 = cooldown1 + (int)((1F+(rubble[p1_2])[p2_2])*base_cooldown);
-                            p2 = p1.add(Util.directions[d2]);
-                        }
-                        if (most_efficiant<((float)((start_distance-loc.distanceSquaredTo(p2)))/((float)cooldown2)) && rc.canSenseLocation(p2)){
-                            w = d1;
-                            most_efficiant = ((float)((start_distance-loc.distanceSquaredTo(p2)))/((float)cooldown2));
+                    }else{
+                        for (int a=-2;a<=2;a++){
+                            int d2 = d1 + a;
+                            if (d2>7){
+                                d2 = d2 - 8;
+                            }else if (d2<0){
+                                d2 = d2 + 8;
+                            }
+                            int p1_2 = x+Util.directions[d2].getDeltaX();
+                            int p2_2 = y+Util.directions[d2].getDeltaY();
+                            int cooldown2;
+                            MapLocation p2;
+                            if (p1.equals(loc)){
+                                cooldown2 = cooldown1;
+                                p2 = p1;
+                            }else{
+                                cooldown2 = cooldown1 + (int)((1F+(rubble[p1_2])[p2_2])*base_cooldown);
+                                p2 = p1.add(Util.directions[d2]);
+                            }
+                            if (most_efficiant<((float)((start_distance-loc.distanceSquaredTo(p2)))/((float)cooldown2)) && rc.canSenseLocation(p2)){
+                                w = d1;
+                                most_efficiant = ((float)((start_distance-loc.distanceSquaredTo(p2)))/((float)cooldown2));
+                            }
                         }
                     }
                 }

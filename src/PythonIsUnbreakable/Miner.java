@@ -27,28 +27,21 @@ public class Miner extends Robot {
         //NICHT WEGMACHEN
         int miners = rc.readSharedArray(0);
         rc.writeSharedArray(0,miners+1);
+        detect_enemie.detect_enemie(rc);
         //NICHT WEGMACHEN
 
 
         // suche freie pb felder
         MapLocation leadTiles[] = rc.senseNearbyLocationsWithLead(RobotType.MINER.visionRadiusSquared);
         for (MapLocation l : leadTiles) {
-            /*if (freeLeadTiles.containsKey(l)) {
-                if (!isOccupied(l)) {
-                    freeLeadTiles.remove(l);
-                }
-            } else */if (!isOccupied(l)){
+            if (!isOccupied(l)){
                 freeLeadTiles.put(l, rc.senseLead(l));
             }
         }
 
-        // für debugging
-        if (target != null) {
-            rc.setIndicatorString(Integer.toString(freeLeadTiles.size()));
-        }
-
         // zwei hauptfaelle: target bekannt oder target unbekannt
         if (target != null) {
+            rc.setIndicatorString("#");
             // FALL 1: target ist bekannt
 
             //schlechter fix vom miner mint nicht problem
@@ -61,13 +54,11 @@ public class Miner extends Robot {
 
 
             // wenn optimal unbekannt ist und die umgebung von target in sichtweite ist, dann finde optimal
-            if (optimal == null && rc.canSenseLocation(target.add(myloc.directionTo(target)))) {
-                optimal = findOptimalMiningSpot(target);
-            }
+            optimal = target;
 
             // wenn optimal bekannt ist und optimal erreicht wurde oder ein benachbartes feld von target erreicht wurde (falls optimal besetzt ist)
             if (optimal != null && (myloc == optimal || ((target.isAdjacentTo(myloc) || target == myloc) && rc.isLocationOccupied(optimal)))) {
-
+                rc.setIndicatorString("M");
                 /* if (( senseNearbyRobotsOfType(target, 2, rc.getTeam(), RobotType.MINER).length > 6 && rc.senseLead(target) <= 1 ) || rc.senseLead(target) < 1) {
                     freeLeadTiles.remove(target);
                     target = null;
@@ -83,9 +74,11 @@ public class Miner extends Robot {
                     optimal = null;
                 }
             } else {
+                rc.setIndicatorString("G");
                 nav.navigate(target);
             }
         } else {
+            rc.setIndicatorString(" ");
             // FALL 2: target ist unbekannt
 
             // falls keine freien pb felder bekannt sind
