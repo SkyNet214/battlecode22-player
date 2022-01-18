@@ -16,6 +16,18 @@ public class Util {
             Direction.NORTHWEST,
     };
 
+    static final Direction[] directionswithcenter = {
+            Direction.NORTH,
+            Direction.NORTHEAST,
+            Direction.EAST,
+            Direction.SOUTHEAST,
+            Direction.SOUTH,
+            Direction.SOUTHWEST,
+            Direction.WEST,
+            Direction.NORTHWEST,
+            Direction.CENTER,
+    };
+
     static final Random rng = new Random(6147);
 
     /**

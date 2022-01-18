@@ -28,6 +28,7 @@ data/*
 # User-specific stuff:
 battlecode-scaffold.iws
 gradle.properties
+test
 
 # Eclipse user-specific files
 .classpath

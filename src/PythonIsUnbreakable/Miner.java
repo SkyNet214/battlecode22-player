@@ -1,6 +1,10 @@
 package PythonIsUnbreakable;
 
 import battlecode.common.*;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Random;
 
 /**
@@ -9,66 +13,155 @@ import java.util.Random;
  * is created!
  */
 public class Miner extends Robot {
-    int age = 0;
-    MapLocation ziel = null;
-    static int not_moved_rounds = 0;
-    static MapLocation last_pos = new MapLocation(100,100);
-    static boolean low_cooldown = false;
+    HashMap<MapLocation,Integer> freeLeadTiles = new HashMap<>(); // alle bekannten freien pb felder mit cooldown wert
+    MapLocation target = null; // angepeiltes pb feld
+    MapLocation optimal = null; // optimales feld um pb abzubauen (feld mit niedrigstem rubble wert)
+
     public Miner(RobotController rc) {
         super(rc);
     }
 
     public void takeTurn() throws GameActionException {
         super.takeTurn();
-        detect_enemie.detect_enemie(rc);
-        int miner = rc.readSharedArray(0);
-        rc.writeSharedArray(0,miner+1);
-        // Try to mine on squares around us.
-        MapLocation lead = new MapLocation(100,100);
-        boolean foundlead = false;
-        for (int j=1;j<=RobotType.MINER.visionRadiusSquared;j++){
-            MapLocation[] inview=rc.getAllLocationsWithinRadiusSquared(rc.getLocation(),j);
-            for (int i=0;i<inview.length ;i++) {
-                if (rc.senseLead(inview[i])>1){
-                    lead = inview[i];
-                    foundlead = true;
-                    break;
+
+        //NICHT WEGMACHEN
+        int miners = rc.readSharedArray(0);
+        rc.writeSharedArray(0,miners+1);
+        //NICHT WEGMACHEN
+
+
+        // suche freie pb felder
+        MapLocation leadTiles[] = rc.senseNearbyLocationsWithLead(RobotType.MINER.visionRadiusSquared);
+        for (MapLocation l : leadTiles) {
+            /*if (freeLeadTiles.containsKey(l)) {
+                if (!isOccupied(l)) {
+                    freeLeadTiles.remove(l);
+                }
+            } else */if (!isOccupied(l)){
+                freeLeadTiles.put(l, rc.senseLead(l));
+            }
+        }
+
+        // für debugging
+        if (target != null) {
+            rc.setIndicatorString(Integer.toString(freeLeadTiles.size()));
+        }
+
+        // zwei hauptfaelle: target bekannt oder target unbekannt
+        if (target != null) {
+            // FALL 1: target ist bekannt
+
+            //schlechter fix vom miner mint nicht problem
+            for (Direction d : Util.directionswithcenter) {
+                MapLocation leadpos = myloc.add(d);
+                if (rc.onTheMap(leadpos)) {
+                    tryMineLead(leadpos);
                 }
             }
-            if (foundlead){
-                ziel = null;
-                break;
+
+
+            // wenn optimal unbekannt ist und die umgebung von target in sichtweite ist, dann finde optimal
+            if (optimal == null && rc.canSenseLocation(target.add(myloc.directionTo(target)))) {
+                optimal = findOptimalMiningSpot(target);
             }
-        }
-        if (foundlead == true && rc.getLocation().isAdjacentTo(lead)){
-            while (rc.canMineLead(lead) && rc.senseLead(lead) > 1){
-                rc.mineLead(lead);
-            }
-        }else if (foundlead == true ){
-            nav.navigate(lead);
-        }else if (!(ziel == null)){
-            if (not_moved_rounds < 5){
-                if (rc.getLocation() == ziel){
-                    ziel = null;
-                }else{
-                    nav.navigate(ziel);
+
+            // wenn optimal bekannt ist und optimal erreicht wurde oder ein benachbartes feld von target erreicht wurde (falls optimal besetzt ist)
+            if (optimal != null && (myloc == optimal || ((target.isAdjacentTo(myloc) || target == myloc) && rc.isLocationOccupied(optimal)))) {
+
+                /* if (( senseNearbyRobotsOfType(target, 2, rc.getTeam(), RobotType.MINER).length > 6 && rc.senseLead(target) <= 1 ) || rc.senseLead(target) < 1) {
+                    freeLeadTiles.remove(target);
+                    target = null;
+                    optimal = null;
+                } else */
+                if (rc.senseLead(target) > 1) {
+                    // versuche solange pb abzubauen bis nur noch 1 pb übrig ist (nachhaltig abbauen)
+                    tryMineLead(target);
+                } else {
+                    // wenn nur noch 1 pb übrig ist, dann setzte denn cooldown vom feld auf 100 und setze target und optimal zurück
+                    freeLeadTiles.put(target, 1);
+                    target = null;
+                    optimal = null;
                 }
-            }else{
-                int x = ((2*rc.getLocation().x)/rc.getMapWidth())*(rc.getMapWidth()/2)+rng.nextInt(rc.getMapWidth()/2);
-                int y = ((2*rc.getLocation().y)/rc.getMapHeight())*(rc.getMapHeight()/2)+rng.nextInt(rc.getMapHeight()/2);
-                ziel = new MapLocation(x,y);
-                not_moved_rounds = 0;
+            } else {
+                nav.navigate(target);
             }
-        }else {
-            ziel = nav.opposite(rc,rc.getLocation())[rng.nextInt(3)];
-            nav.navigate( ziel);
+        } else {
+            // FALL 2: target ist unbekannt
+
+            // falls keine freien pb felder bekannt sind
+            if (!freeLeadTiles.isEmpty()) {
+                // suche alle pb felder mit min 4 pb
+                ArrayList<MapLocation> readyTiles = new ArrayList<>();
+                for (MapLocation l : freeLeadTiles.keySet()) {
+                    if (freeLeadTiles.get(l) >= 4) {
+                        readyTiles.add(l);
+                    }
+                }
+                // suche das nächste pb feld mit max pb
+                if (readyTiles.size() > 0) {
+                    target = readyTiles.get(0);
+                    for (MapLocation l : readyTiles) {
+                        if ((freeLeadTiles.get(l) / (myloc.distanceSquaredTo(l) + 1)) < (freeLeadTiles.get(target) / (myloc.distanceSquaredTo(target) + 1))) {
+                            target = l;
+                        }
+                    }
+                }
+            }
+            // wenn immernoch kein target gefunden wurde, dann versuch entweder dich vom eigenen archon zu entfernen oder einfach erkunden
+            if (target == null) {
+                if (!nav.runaway(home)) {
+                    nav.scout();
+                }
+            }
         }
-        if (rc.getMovementCooldownTurns() <= 1){
-            low_cooldown = true;
-        }else{
-            low_cooldown = false;
+
+        // jede runde alle cooldowns um 1 senken
+        for (MapLocation l : freeLeadTiles.keySet()) {
+            int val = freeLeadTiles.get(l);
+            if (val > 0) {
+                freeLeadTiles.put(l, val+(3/40));
+            }
         }
-        age++;
+    }
+
+    boolean tryMineLead(MapLocation loc) throws GameActionException {
+        boolean returnval = false;
+        for (int i = 1;i<rc.senseLead(loc);i++){
+            if (rc.canMineLead(loc)) {
+                returnval = true;
+                rc.mineLead(loc);
+            }
+        }
+        return returnval;
+    }
+
+    boolean isOccupied(MapLocation leadTile) throws GameActionException {
+        if (senseNearbyRobotsOfType(leadTile, 2, rc.getTeam(), RobotType.MINER).length > 0) {
+            return true;
+        }
+        return false;
+    }
+
+    MapLocation findOptimalMiningSpot(MapLocation leadTile) throws GameActionException {
+        MapLocation result = leadTile;
+        for (Direction d : Util.directionswithcenter) {
+            MapLocation toCheck = leadTile.add(d);
+            if (rc.onTheMap(toCheck) && (rc.senseRubble(toCheck) < rc.senseRubble(result))) {
+                result = leadTile.add(d);
+            }
+        } return result;
+    }
+
+    RobotInfo[] senseNearbyRobotsOfType(MapLocation center, int radiusSquared, Team team, RobotType type) {
+        RobotInfo[] bots = rc.senseNearbyRobots(center, radiusSquared, team);
+        RobotInfo[] temp = {};
+        ArrayList<RobotInfo> botsOfType = new ArrayList<>();
+        for (RobotInfo r : bots) {
+            if (r.type == type) {
+                botsOfType.add(r);
+            }
+        }
+        return botsOfType.toArray(temp);
     }
 
     public void goOutOfTheWay() throws GameActionException {
@@ -80,5 +173,7 @@ public class Miner extends Robot {
         }
     }
 }
+
+// TODO: pb klumpen als eine koordiante einspeichern
 
 
