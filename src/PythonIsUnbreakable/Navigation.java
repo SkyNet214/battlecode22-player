@@ -19,7 +19,8 @@ public class Navigation {
      * @return true if a move was performed
      * @throws GameActionException
      */
-    public boolean tryMove(Direction dir) throws GameActionException {
+
+    public boolean tryMove(Direction dir) throws GameActionException{
         if (rc.canMove(dir)) {
             rc.move(dir);
             return true;
@@ -37,6 +38,90 @@ public class Navigation {
             }
         }
         return Util.directions[(pos+grade)%8];
+    }
+
+    boolean navigate4(MapLocation loc) throws GameActionException{
+        if (loc.x<0||loc.x>=rc.getMapWidth()||loc.y<0||loc.y>=rc.getMapHeight()){
+            return false;
+        }
+        MapLocation myloc = rc.getLocation();
+        float[][] rubble = {{0F,0F,0F,0F,0F},{0F,0F,0F,0F,0F},{0F,0F,0F,0F,0F},{0F,0F,0F,0F,0F},{0F,0F,0F,0F,0F}};
+        int start_distance = myloc.distanceSquaredTo(loc);
+        float base_cooldown = rc.getType().movementCooldown;
+        for (int dx=-2;dx<=2;dx++){
+            for (int dy=-2;dy<=2;dy++){
+                MapLocation pos = new MapLocation(myloc.x+dx, myloc.y+dy);
+                if (rc.canSenseLocation(pos)){
+                    rubble[dx+2][dy+2] = rc.senseRubble(pos)/10F;
+                }else{
+                    rubble[dx+2][dy+2] = 1000000000000000000F;
+                }
+            }
+        }
+        float most_efficiant = -1000F;
+        int w = 0;
+        for (int d1=0;d1<8;d1++){
+            int x = 2+Util.directions[d1].getDeltaX();
+            int y = 2+Util.directions[d1].getDeltaY();
+            int cooldown1 = 0 + (int)((1F+(rubble[x])[y])*base_cooldown);
+            MapLocation p1 = myloc.add(Util.directions[d1]);
+            if (rc.senseRobotAtLocation(p1)==null && rc.canSenseLocation(p1)){
+                if (d1%2 == 0){
+                    for (int a=-1;a<=1;a++){
+                        int d2 = d1 + a;
+                        if (d2>7){
+                            d2 = d2 - 8;
+                        }else if (d2<0){
+                            d2 = d2 + 8;
+                        }
+                        int p1_2 = x+Util.directions[d2].getDeltaX();
+                        int p2_2 = y+Util.directions[d2].getDeltaY();
+                        int cooldown2;
+                        MapLocation p2;
+                        if (p1.equals(loc)){
+                            cooldown2 = cooldown1;
+                            p2 = p1;
+                        }else{
+                            cooldown2 = cooldown1 + (int)((1F+(rubble[p1_2])[p2_2])*base_cooldown);
+                            p2 = p1.add(Util.directions[d2]);
+                        }
+                        if (most_efficiant<((float)((start_distance-loc.distanceSquaredTo(p2)))/((float)cooldown2)) && rc.canSenseLocation(p2)){
+                            w = d1;
+                            most_efficiant = ((float)((start_distance-loc.distanceSquaredTo(p2)))/((float)cooldown2));
+                        }
+                    }
+                }else{
+                    for (int a=-2;a<=2;a++){
+                        int d2 = d1 + a;
+                        if (d2>7){
+                            d2 = d2 - 8;
+                        }else if (d2<0){
+                            d2 = d2 + 8;
+                        }
+                        int p1_2 = x+Util.directions[d2].getDeltaX();
+                        int p2_2 = y+Util.directions[d2].getDeltaY();
+                        int cooldown2;
+                        MapLocation p2;
+                        if (p1.equals(loc)){
+                            cooldown2 = cooldown1;
+                            p2 = p1;
+                        }else{
+                            cooldown2 = cooldown1 + (int)((1F+(rubble[p1_2])[p2_2])*base_cooldown);
+                            p2 = p1.add(Util.directions[d2]);
+                        }
+                        if (most_efficiant<((float)((start_distance-loc.distanceSquaredTo(p2)))/((float)cooldown2)) && rc.canSenseLocation(p2)){
+                            w = d1;
+                            most_efficiant = ((float)((start_distance-loc.distanceSquaredTo(p2)))/((float)cooldown2));
+                        }
+                    }
+                }
+            }
+        }
+        if (most_efficiant>=0){
+            return tryMove(Util.directions[w]);
+        }else{
+            return false;
+        }
     }
 
     boolean navigate3(MapLocation loc) throws GameActionException{
@@ -71,7 +156,8 @@ public class Navigation {
     }
 
     boolean navigate(MapLocation dest) throws GameActionException {
-        MapLocation myloc = rc.getLocation();
+        return navigate4(dest);
+        /**MapLocation myloc = rc.getLocation();
         if (myloc == dest) {
             return true;
         }
@@ -86,7 +172,7 @@ public class Navigation {
         if (tryMove(dir.rotateRight().rotateRight())) { failed += 1; return true; }
         if (tryMove(dir.rotateLeft().rotateLeft())) { failed += 1; return true; }
         failed += 1;
-        return false;
+        return false;**/
     }
 
     boolean runaway2(MapLocation loc) throws GameActionException {
