@@ -65,7 +65,7 @@ public class Archon extends Robot {
             soldiersneeded += rc.readSharedArray(i)%256;
         }
         soldiersneeded = soldiersneeded+10;
-        if (rc.readSharedArray(28) == rc.getID() && false){
+        if (rc.readSharedArray(28) == rc.getID() && rc.getMapHeight() >= 30 && rc.getMapWidth() >= 30){
             MapLocation parkplatz = new MapLocation(0,0);
             boolean kannparken = false;
             for (int i = 1;i<16;i++){
@@ -77,9 +77,7 @@ public class Archon extends Robot {
             }
 
             if (rc.getMode() == RobotMode.TURRET){
-                if (rc.senseNearbyLocationsWithLead(myloc,34,2).length/2 >= 1){
-                    if (rc.canBuildRobot(RobotType.MINER,dir)){rc.buildRobot(RobotType.MINER,dir);}
-                }else if (soldiersneeded > soldiers){
+                if (soldiersneeded > soldiers){
                     if (rc.canBuildRobot(RobotType.SOLDIER,dir)){rc.buildRobot(RobotType.SOLDIER,dir);soldiers++;}
                 }else if (kannparken){
                     if (myloc.distanceSquaredTo(parkplatz) >= 80 ){

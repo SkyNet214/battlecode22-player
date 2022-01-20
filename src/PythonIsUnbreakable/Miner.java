@@ -30,7 +30,7 @@ public class Miner extends Robot {
         detect_enemie.detect_enemie(rc);
         //NICHT WEGMACHEN
 
-
+        //todo: zu alten schlacht feldern hingehen
         // suche freie pb felder
         MapLocation leadTiles[] = rc.senseNearbyLocationsWithLead(RobotType.MINER.visionRadiusSquared);
         for (MapLocation l : leadTiles) {
@@ -38,6 +38,8 @@ public class Miner extends Robot {
                 freeLeadTiles.put(l, rc.senseLead(l));
             }
         }
+
+
 
         // zwei hauptfaelle: target bekannt oder target unbekannt
         if (target != null) {
@@ -102,9 +104,17 @@ public class Miner extends Robot {
             }
             // wenn immernoch kein target gefunden wurde, dann versuch entweder dich vom eigenen archon zu entfernen oder einfach erkunden
             if (target == null) {
-                if (!nav.runaway(home)) {
-                    nav.scout();
+                MapLocation parkplatz = new MapLocation(0,0);
+                boolean kannparken = false;
+                for (int i = 1;i<16;i++){
+                    if (nav.inttopos(rc.readSharedArray(i)).x != 0){
+                        parkplatz = nav.inttopos(rc.readSharedArray(i));
+                        kannparken = true;
+                        break;
+                    }
                 }
+                if (kannparken == true && myloc.distanceSquaredTo(parkplatz)>=50){nav.navigate(parkplatz);}
+                else{nav.scout();}
             }
         }
 
@@ -112,7 +122,7 @@ public class Miner extends Robot {
         for (MapLocation l : freeLeadTiles.keySet()) {
             int val = freeLeadTiles.get(l);
             if (val > 0) {
-                freeLeadTiles.put(l, val+(3/40));
+                freeLeadTiles.put(l, val+(5/20));
             }
         }
     }
