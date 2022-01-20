@@ -30,60 +30,22 @@ public class Miner extends Robot {
         detect_enemie.detect_enemie(rc);
         //NICHT WEGMACHEN
 
-        //todo: zu alten schlacht feldern hingehen
-        // suche freie pb felder
         MapLocation leadTiles[] = rc.senseNearbyLocationsWithLead(RobotType.MINER.visionRadiusSquared);
-        for (MapLocation l : leadTiles) {
-            if (!isOccupied(l)){
-                freeLeadTiles.put(l, rc.senseLead(l));
+        if (leadTiles.length > 0) {
+            for (MapLocation l : leadTiles) {
+                if (!freeLeadTiles.containsKey(l)) {
+                    freeLeadTiles.put(l, rc.senseLead(l));
+                }
             }
         }
 
 
 
-        // zwei hauptfaelle: target bekannt oder target unbekannt
-        if (target != null) {
-            rc.setIndicatorString("#");
-            // FALL 1: target ist bekannt
+        // todo: zu alten schlacht feldern hingehen ("ich kümmer mich drum" -niklas)
 
-            //schlechter fix vom miner mint nicht problem
-            for (Direction d : Util.directionswithcenter) {
-                MapLocation leadpos = myloc.add(d);
-                if (rc.onTheMap(leadpos)) {
-                    tryMineLead(leadpos);
-                }
-            }
+        // suche freie pb felder
+        if (target == null) {
 
-
-            // wenn optimal unbekannt ist und die umgebung von target in sichtweite ist, dann finde optimal
-            optimal = target;
-
-            // wenn optimal bekannt ist und optimal erreicht wurde oder ein benachbartes feld von target erreicht wurde (falls optimal besetzt ist)
-            if (optimal != null && (myloc == optimal || ((target.isAdjacentTo(myloc) || target == myloc) && rc.isLocationOccupied(optimal)))) {
-                rc.setIndicatorString("M");
-                /* if (( senseNearbyRobotsOfType(target, 2, rc.getTeam(), RobotType.MINER).length > 6 && rc.senseLead(target) <= 1 ) || rc.senseLead(target) < 1) {
-                    freeLeadTiles.remove(target);
-                    target = null;
-                    optimal = null;
-                } else */
-                if (rc.senseLead(target) > 1) {
-                    // versuche solange pb abzubauen bis nur noch 1 pb übrig ist (nachhaltig abbauen)
-                    tryMineLead(target);
-                } else {
-                    // wenn nur noch 1 pb übrig ist, dann setzte denn cooldown vom feld auf 100 und setze target und optimal zurück
-                    freeLeadTiles.put(target, 1);
-                    target = null;
-                    optimal = null;
-                }
-            } else {
-                rc.setIndicatorString("G");
-                nav.navigate(target);
-            }
-        } else {
-            rc.setIndicatorString(" ");
-            // FALL 2: target ist unbekannt
-
-            // falls keine freien pb felder bekannt sind
             if (!freeLeadTiles.isEmpty()) {
                 // suche alle pb felder mit min 4 pb
                 ArrayList<MapLocation> readyTiles = new ArrayList<>();
@@ -95,34 +57,61 @@ public class Miner extends Robot {
                 // suche das nächste pb feld mit max pb
                 if (readyTiles.size() > 0) {
                     target = readyTiles.get(0);
+                    int targetLead = freeLeadTiles.get(target);
+                    int targetDist = myloc.distanceSquaredTo(target);
                     for (MapLocation l : readyTiles) {
-                        if ((freeLeadTiles.get(l) / (myloc.distanceSquaredTo(l) + 1)) < (freeLeadTiles.get(target) / (myloc.distanceSquaredTo(target) + 1))) {
+                        if (freeLeadTiles.get(l) / (myloc.distanceSquaredTo(l) + 0.1) < targetLead / (targetDist + 0.1)) {
                             target = l;
+                            targetLead = freeLeadTiles.get(target);
+                            targetDist = myloc.distanceSquaredTo(target);
                         }
                     }
                 }
             }
-            // wenn immernoch kein target gefunden wurde, dann versuch entweder dich vom eigenen archon zu entfernen oder einfach erkunden
-            if (target == null) {
-                MapLocation parkplatz = new MapLocation(0,0);
-                boolean kannparken = false;
-                for (int i = 1;i<16;i++){
-                    if (nav.inttopos(rc.readSharedArray(i)).x != 0){
-                        parkplatz = nav.inttopos(rc.readSharedArray(i));
-                        kannparken = true;
-                        break;
-                    }
-                }
-                if (kannparken == true && myloc.distanceSquaredTo(parkplatz)>=50){nav.navigate(parkplatz);}
-                else{nav.scout();}
-            }
+
         }
 
-        // jede runde alle cooldowns um 1 senken
+        if (target != null) {
+            if (rc.canSenseLocation(target)) {
+                if (rc.senseLead(target) <= 0) {
+                    freeLeadTiles.remove(target);
+                    target = null;
+                    optimal = null;
+                } else if (rc.senseLead(target) == 1) {
+                    freeLeadTiles.put(target, 1);
+                    target = null;
+                    optimal = null;
+                }
+            }
+
+            if (target != null) {
+
+                if (myloc == target || myloc.isAdjacentTo(target)) {
+                    tryMineLead(target);
+                } else {
+                    nav.navigate(target);
+                }
+            }
+        } else {
+            // wenn immernoch kein target gefunden wurde, dann versuch entweder dich vom eigenen archon zu entfernen oder einfach erkunden
+            MapLocation parkplatz = new MapLocation(0,0);
+            boolean kannparken = false;
+            for (int i = 1;i<16;i++){
+                if (nav.inttopos(rc.readSharedArray(i)).x != 0){
+                    parkplatz = nav.inttopos(rc.readSharedArray(i));
+                    kannparken = true;
+                    break;
+                }
+            }
+            if (kannparken == true && myloc.distanceSquaredTo(parkplatz)>=50){nav.navigate(parkplatz);}
+            else{nav.scout();}
+        }
+
+        // jede runde wert von allen pb feldern um 5/20 (5pb alle 20 runden) erhöhen
         for (MapLocation l : freeLeadTiles.keySet()) {
             int val = freeLeadTiles.get(l);
             if (val > 0) {
-                freeLeadTiles.put(l, val+(5/20));
+                freeLeadTiles.put(l, val + 5/20);
             }
         }
     }
@@ -139,7 +128,7 @@ public class Miner extends Robot {
     }
 
     boolean isOccupied(MapLocation leadTile) throws GameActionException {
-        if (senseNearbyRobotsOfType(leadTile, 2, rc.getTeam(), RobotType.MINER).length > 0) {
+        if (senseNearbyRobotsOfType(leadTile, 2, rc.getTeam(), RobotType.MINER).length > 1) {
             return true;
         }
         return false;

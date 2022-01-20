@@ -29,6 +29,7 @@ data/*
 battlecode-scaffold.iws
 gradle.properties
 test
+src/LatestSubmission
 
 # Eclipse user-specific files
 .classpath
