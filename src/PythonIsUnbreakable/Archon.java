@@ -6,6 +6,10 @@ import java.util.Random;
 public class Archon extends Robot {
     int oldlead = 200;
     int newlead = 200;
+    int newminer = 0;
+    int oldminer = 0;
+    int newsoldier = 0;
+    int oldsoldier = 0;
     int new26 = 0;
     int old26 = 0;
     boolean builtabuilder = false;
@@ -42,6 +46,10 @@ public class Archon extends Robot {
         }
         old26 = new26;
         new26 = rc.readSharedArray(26)+myarchonnum;
+        oldminer = newminer;
+        newminer = rc.readSharedArray(0);
+        oldsoldier = newsoldier;
+        newsoldier = rc.readSharedArray(27);
         rc.writeSharedArray(26,new26);
 
         oldlead = newlead;
@@ -52,10 +60,7 @@ public class Archon extends Robot {
             lead = lead+rc.senseLead(leadpos[i]);
         }
         int miners = rc.readSharedArray(0);
-        if (new26-old26%myarchonnum == 0){
-            rc.writeSharedArray(0,0);
-            rc.writeSharedArray(27,0);
-        }
+
         // Pick a direction to build in.
         Direction dir = directions[rng.nextInt(directions.length)];
 
@@ -65,7 +70,7 @@ public class Archon extends Robot {
             soldiersneeded += rc.readSharedArray(i)%256;
         }
         soldiersneeded = soldiersneeded+10;
-        if (rc.readSharedArray(28) == rc.getID() && rc.getMapHeight() >= 30 && rc.getMapWidth() >= 30){
+        if (rc.readSharedArray(28) == rc.getID() && rc.getMapHeight() >= 30 && rc.getMapWidth() >= 30 && false){
             MapLocation parkplatz = new MapLocation(0,0);
             boolean kannparken = false;
             for (int i = 1;i<16;i++){
@@ -95,7 +100,7 @@ public class Archon extends Robot {
             }
             System.out.println("\n");
         }else{
-            if (0.02*rc.getMapWidth()*rc.getMapHeight()/10 >= rc.readSharedArray(0) || (rc.senseNearbyLocationsWithLead(myloc,34,50).length/2 >= 1)){
+            if (0.02*rc.getMapWidth()*rc.getMapHeight()/10 >= (newminer-oldminer)){
                 if (rc.canBuildRobot(RobotType.MINER,dir)){rc.buildRobot(RobotType.MINER,dir);}
             } else if (builtabuilder == false){
                 if (rc.canBuildRobot(RobotType.BUILDER,dir)){rc.buildRobot(RobotType.BUILDER,dir);
