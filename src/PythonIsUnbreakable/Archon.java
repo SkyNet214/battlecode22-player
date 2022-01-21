@@ -48,6 +48,7 @@ public class Archon extends Robot {
         new26 = rc.readSharedArray(26)+myarchonnum;
         oldminer = newminer;
         newminer = rc.readSharedArray(0);
+        rc.setIndicatorString(Integer.toString(newminer));
         oldsoldier = newsoldier;
         newsoldier = rc.readSharedArray(27);
         rc.writeSharedArray(26,new26);
@@ -59,7 +60,6 @@ public class Archon extends Robot {
         for (int i = 0;i<leadpos.length;i++){
             lead = lead+rc.senseLead(leadpos[i]);
         }
-        int miners = rc.readSharedArray(0);
 
         // Pick a direction to build in.
         Direction dir = directions[rng.nextInt(directions.length)];

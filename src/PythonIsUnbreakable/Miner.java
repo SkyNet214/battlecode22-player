@@ -87,6 +87,7 @@ public class Miner extends Robot {
             if (target != null) {
 
                 if (myloc == target || myloc.isAdjacentTo(target)) {
+                    rc.setIndicatorString("M");
                     tryMineLead(target);
                 } else {
                     nav.navigate(target);
@@ -94,17 +95,7 @@ public class Miner extends Robot {
             }
         } else {
             // wenn immernoch kein target gefunden wurde, dann versuch entweder dich vom eigenen archon zu entfernen oder einfach erkunden
-            MapLocation parkplatz = new MapLocation(0,0);
-            boolean kannparken = false;
-            for (int i = 1;i<16;i++){
-                if (nav.inttopos(rc.readSharedArray(i)).x != 0){
-                    parkplatz = nav.inttopos(rc.readSharedArray(i));
-                    kannparken = true;
-                    break;
-                }
-            }
-            if (kannparken == true && myloc.distanceSquaredTo(parkplatz)>=50){nav.navigate(parkplatz);}
-            else{nav.scout();}
+            nav.scout();
         }
 
         // jede runde wert von allen pb feldern um 5/20 (5pb alle 20 runden) erhöhen
