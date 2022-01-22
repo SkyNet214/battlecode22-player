@@ -26,7 +26,7 @@ public class Miner extends Robot {
 
         //NICHT WEGMACHEN
         int miners = rc.readSharedArray(0);
-        rc.writeSharedArray(0,miners+1);
+        rc.writeSharedArray(0,(miners+1)%65536);
         detect_enemie.detect_enemie(rc);
         //NICHT WEGMACHEN
 

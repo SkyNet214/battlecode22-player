@@ -16,8 +16,13 @@ public class Soldier extends Robot {
     public void takeTurn() throws GameActionException {
         detect_enemie.detect_enemie(rc);
 
-        int soldier = rc.readSharedArray(0);
-        rc.writeSharedArray(26,soldier+1);
+        int soldier = rc.readSharedArray(27);
+        rc.writeSharedArray(27,(soldier+1)%(65536));
+
+        if (gotopos == null){
+            int not_used_soldiers = rc.readSharedArray(29)+1;
+            rc.writeSharedArray(29,not_used_soldiers%(65536));
+        }
 
         // Try to attack someone
         int radius = rc.getType().actionRadiusSquared;
@@ -91,8 +96,8 @@ public class Soldier extends Robot {
                     gotopos = null;
                     pos_in_array = 0;
                     ordered_another = false;
-                }else if ((rc.readSharedArray(25)/(2^pos_in_array))%2 == 0){
-                    rc.writeSharedArray(25,rc.readSharedArray(25)+2^pos_in_array);
+                }else if ((rc.readSharedArray(25)/(Math.pow(2,pos_in_array-1)))%2 == 0){
+                    rc.writeSharedArray(25,rc.readSharedArray(25)+(int)Math.pow(2,pos_in_array-1));
                 }
             }
         }

@@ -10,6 +10,8 @@ public class Archon extends Robot {
     int oldminer = 0;
     int newsoldier = 0;
     int oldsoldier = 0;
+    int newnotusedsoldier = 0;
+    int oldnotusedsoldier = 0;
     int new26 = 0;
     int old26 = 0;
     boolean builtabuilder = false;
@@ -38,9 +40,9 @@ public class Archon extends Robot {
             }
             MapLocation[] opp = nav.opposite(rc,rc.getLocation());
             for (int i=0;i<3;i++){
-                if (unbelegt+i<11){
+                if (unbelegt+i<17){
                     rc.writeSharedArray(unbelegt+i,opp[i].x/60+opp[i].y%60);
-                    rc.writeSharedArray(11+(unbelegt+i-1)/2,8*256+8);
+                    rc.writeSharedArray(17+(unbelegt+i-1)/2,8*256+8);
                 }
             }
         }
@@ -48,9 +50,10 @@ public class Archon extends Robot {
         new26 = rc.readSharedArray(26)+myarchonnum;
         oldminer = newminer;
         newminer = rc.readSharedArray(0);
-        rc.setIndicatorString(Integer.toString(newminer));
         oldsoldier = newsoldier;
         newsoldier = rc.readSharedArray(27);
+        oldnotusedsoldier = newnotusedsoldier;
+        newnotusedsoldier = rc.readSharedArray(29);
         rc.writeSharedArray(26,new26);
 
         oldlead = newlead;
@@ -60,7 +63,35 @@ public class Archon extends Robot {
         for (int i = 0;i<leadpos.length;i++){
             lead = lead+rc.senseLead(leadpos[i]);
         }
-
+        int not_used_soldiers = (newnotusedsoldier-oldnotusedsoldier)%(65536);
+        if ((new26-old26)%myarchonnum == 0){
+            int soldiers_go_to_pos = rc.readSharedArray(25);
+            rc.writeSharedArray(25,0);
+            int powers_of_2 = 1;
+            for (int i=1;i<=16;i++){
+                if ((!(rc.readSharedArray(i)==0)) && ((soldiers_go_to_pos/powers_of_2)%2==0)){
+                    if (i%2==0 && (rc.readSharedArray(17+(i-1)/2)/256) == 0){
+                        rc.writeSharedArray(17+(i-1)/2,rc.readSharedArray(17+(i-1)/2)+256*(not_used_soldiers/2));
+                        not_used_soldiers = not_used_soldiers-(not_used_soldiers/2);
+                    }else if (i%2==1 && (rc.readSharedArray(17+(i-1)/2)%256) == 0){
+                        rc.writeSharedArray(17+(i-1)/2,rc.readSharedArray(17+(i-1)/2)+(not_used_soldiers/2));
+                        not_used_soldiers = not_used_soldiers-(not_used_soldiers/2);
+                    }
+                }
+                powers_of_2 = powers_of_2*2;
+            }
+            if (not_used_soldiers>=32){
+                for (int i=1;i<=16;i++){
+                    if (!(rc.readSharedArray(i)==0)){
+                        if (i%2==0){
+                            rc.writeSharedArray(17+(i-1)/2,rc.readSharedArray(17+(i-1)/2)+256*((not_used_soldiers-16)/16));
+                        }else{
+                            rc.writeSharedArray(17+(i-1)/2,rc.readSharedArray(17+(i-1)/2)+((not_used_soldiers-16)/16));
+                        }
+                    }
+                }
+            }
+        }
         // Pick a direction to build in.
         Direction dir = directions[rng.nextInt(directions.length)];
 
@@ -100,12 +131,12 @@ public class Archon extends Robot {
             }
             System.out.println("\n");
         }else{
-            if (0.02*rc.getMapWidth()*rc.getMapHeight()/10 >= (newminer-oldminer)){
+            if (0.02*rc.getMapWidth()*rc.getMapHeight()/100 >= (newminer-oldminer)%(65536)){
                 if (rc.canBuildRobot(RobotType.MINER,dir)){rc.buildRobot(RobotType.MINER,dir);}
             } else if (builtabuilder == false){
                 if (rc.canBuildRobot(RobotType.BUILDER,dir)){rc.buildRobot(RobotType.BUILDER,dir);
                     builtabuilder = true;}
-            }else if (soldiersneeded*1.2 > soldiers){
+            }else if (soldiersneeded*1.2 > (newnotusedsoldier-oldnotusedsoldier)%(65536)){
                 if (rc.canBuildRobot(RobotType.SOLDIER,dir)){rc.buildRobot(RobotType.SOLDIER,dir);soldiers++;}
             }else{
                 RobotInfo[] bots = rc.senseNearbyRobots(myloc,20,rc.getTeam());
