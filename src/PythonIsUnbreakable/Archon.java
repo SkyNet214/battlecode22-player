@@ -101,6 +101,19 @@ public class Archon extends Robot {
             soldiersneeded += rc.readSharedArray(i)%256;
         }
         soldiersneeded = soldiersneeded+10;
+        RobotInfo[] nearby_robots = rc.senseNearbyRobots();
+        int nearby_miners = 0;
+        int nearby_enemies = 0;
+        Team own_team = rc.getTeam();
+        for (int i = 0;i<nearby_robots.length;i++){
+            if (!(own_team==nearby_robots[i].team)){
+                nearby_enemies++;
+            }else{
+                if (nearby_robots[i].type == RobotType.MINER){
+                    nearby_miners++;
+                }
+            }
+        }
         if (rc.readSharedArray(28) == rc.getID() && rc.getMapHeight() >= 30 && rc.getMapWidth() >= 30 && false){
             MapLocation parkplatz = new MapLocation(0,0);
             boolean kannparken = false;
@@ -131,12 +144,12 @@ public class Archon extends Robot {
             }
             System.out.println("\n");
         }else{
-            if (0.02*rc.getMapWidth()*rc.getMapHeight()/100 >= (newminer-oldminer)%(65536)){
+            if ((0.02*rc.getMapWidth()*rc.getMapHeight()/100 >= (newminer-oldminer)%(65536) || lead/(nearby_miners+1) > 40) && nearby_enemies == 0){
                 if (rc.canBuildRobot(RobotType.MINER,dir)){rc.buildRobot(RobotType.MINER,dir);}
-            } else if (builtabuilder == false){
+            } else if (builtabuilder == false && nearby_enemies == 0){
                 if (rc.canBuildRobot(RobotType.BUILDER,dir)){rc.buildRobot(RobotType.BUILDER,dir);
                     builtabuilder = true;}
-            }else if (soldiersneeded*1.2 > (newnotusedsoldier-oldnotusedsoldier)%(65536)){
+            }else if (soldiersneeded*1.2 > (newnotusedsoldier-oldnotusedsoldier)%(65536) || !(nearby_enemies == 0)){
                 if (rc.canBuildRobot(RobotType.SOLDIER,dir)){rc.buildRobot(RobotType.SOLDIER,dir);soldiers++;}
             }else{
                 RobotInfo[] bots = rc.senseNearbyRobots(myloc,20,rc.getTeam());
