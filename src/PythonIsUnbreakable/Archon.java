@@ -17,6 +17,8 @@ public class Archon extends Robot {
     boolean builtabuilder = false;
     int soldiers = 0;
     int myarchonnum = 0;
+    boolean dont_know_sym = true;
+    int sym = 4;
 
     public Archon(RobotController rc) {
         super(rc);
@@ -29,6 +31,7 @@ public class Archon extends Robot {
             myarchonnum = rc.readSharedArray(26)+1;
             if (rc.readSharedArray(28) == 0){
                 rc.writeSharedArray(28,rc.getID());
+                rc.writeSharedArray(31,7);
             }
             int unbelegt = 11;
             for (int i = 1;i<11;i++){
@@ -46,6 +49,52 @@ public class Archon extends Robot {
                 }
             }
         }
+        if (dont_know_sym){
+            int symmetries = rc.readSharedArray(31);
+            if (symmetries==1){//horizontal
+                sym = 0;
+                MapLocation opp = nav.opposite(rc,rc.getLocation())[2];
+                int pos_in_array;
+                switch (myarchonnum){
+                    case 1: pos_in_array = 32;
+                    case 2: pos_in_array = 33;
+                    case 4: pos_in_array = 34;
+                    case 8: pos_in_array = 35;
+                    default: pos_in_array = 63;
+                }
+                rc.writeSharedArray(pos_in_array,nav.postoint(opp));
+                dont_know_sym = false;
+            }else if(symmetries==2){//vertical
+                sym = 1;
+                MapLocation opp = nav.opposite(rc,rc.getLocation())[1];
+                int pos_in_array;
+                switch (myarchonnum){
+                    case 1: pos_in_array = 32;
+                    case 2: pos_in_array = 33;
+                    case 4: pos_in_array = 34;
+                    case 8: pos_in_array = 35;
+                    default: pos_in_array = 63;
+                }
+                rc.writeSharedArray(pos_in_array,nav.postoint(opp));
+                dont_know_sym = false;
+            }else if(symmetries==4){//rotational
+                sym = 2;
+                MapLocation opp = nav.opposite(rc,rc.getLocation())[0];
+                int pos_in_array;
+                switch (myarchonnum){
+                    case 1: pos_in_array = 32;
+                    case 2: pos_in_array = 33;
+                    case 4: pos_in_array = 34;
+                    case 8: pos_in_array = 35;
+                    default: pos_in_array = 63;
+                }
+                rc.writeSharedArray(pos_in_array,nav.postoint(opp));
+                dont_know_sym = false;
+            }else{
+                nav.wich_symmetrie();
+            }
+        }
+
         old26 = new26;
         new26 = rc.readSharedArray(26)+myarchonnum;
         oldminer = newminer;

@@ -40,6 +40,39 @@ public class Navigation {
         return Util.directions[(pos+grade)%8];
     }
 
+
+    void wich_symmetrie() throws GameActionException{
+        MapLocation myloc = rc.getLocation();
+        boolean horizontal_possible = true;
+        boolean vertical_possible = true;
+        boolean rotational_possible = true;
+        MapLocation[] opp = opposite(rc,myloc);
+        int r = rc.senseRubble(myloc);
+        if (rc.canSenseLocation(opp[0]) && !(rc.senseRubble(opp[0]) == r)){
+            rotational_possible = false;
+        }
+        if (rc.canSenseLocation(opp[1]) && !(rc.senseRubble(opp[1]) == r)){
+            vertical_possible = false;
+        }
+        if (rc.canSenseLocation(opp[2]) && !(rc.senseRubble(opp[2]) == r)){
+            horizontal_possible = false;
+        }
+        boolean[] possible = {horizontal_possible,vertical_possible,rotational_possible};
+        int x = rc.readSharedArray(31);
+        int sub = 0;
+        int powers_of_2 = 1;
+        for (int i=0;i<3;i++){
+            if (x%2==1 && !possible[i]){
+                sub = sub + powers_of_2;
+            }
+            x = x/2;
+            powers_of_2 = powers_of_2 * 2;
+        }
+        if (sub>0){
+            rc.writeSharedArray(31,rc.readSharedArray(31)-sub);
+        }
+    }
+
     boolean navigate4(MapLocation loc) throws GameActionException{
         if (loc.x<0||loc.x>=rc.getMapWidth()||loc.y<0||loc.y>=rc.getMapHeight()){
             return false;

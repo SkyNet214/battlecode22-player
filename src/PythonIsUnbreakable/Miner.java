@@ -23,22 +23,26 @@ public class Miner extends Robot {
 
     public void takeTurn() throws GameActionException {
         super.takeTurn();
-
+        if (target != null){
+rc.setIndicatorString(target.toString());}
         //NICHT WEGMACHEN
         int miners = rc.readSharedArray(0);
         rc.writeSharedArray(0,(miners+1)%65536);
         detect_enemie.detect_enemie(rc);
+        nav.wich_symmetrie();
         //NICHT WEGMACHEN
 
-        MapLocation leadTiles[] = rc.senseNearbyLocationsWithLead(RobotType.MINER.visionRadiusSquared);
-        if (leadTiles.length > 0) {
-            for (MapLocation l : leadTiles) {
-                if (!freeLeadTiles.containsKey(l)) {
-                    freeLeadTiles.put(l, rc.senseLead(l));
+        if (target == null){
+            rc.setIndicatorString("hallo");
+            MapLocation leadTiles[] = rc.senseNearbyLocationsWithLead(RobotType.MINER.visionRadiusSquared);
+            if (leadTiles.length > 0) {
+                for (MapLocation l : leadTiles) {
+                    if (!freeLeadTiles.containsKey(l)) {
+                        freeLeadTiles.put(l, rc.senseLead(l));
+                    }
                 }
             }
         }
-
 
 
         // todo: zu alten schlacht feldern hingehen ("ich kümmer mich drum" -niklas)
@@ -98,11 +102,11 @@ public class Miner extends Robot {
             nav.scout();
         }
 
-        // jede runde wert von allen pb feldern um 5/20 (5pb alle 20 runden) erhöhen
+        // jede runde wert von allen pb feldern um 3/40 (5pb alle 20 runden) erhöhen
         for (MapLocation l : freeLeadTiles.keySet()) {
             int val = freeLeadTiles.get(l);
             if (val > 0) {
-                freeLeadTiles.put(l, val + 5/20);
+                freeLeadTiles.put(l, val + 3/40);
             }
         }
     }

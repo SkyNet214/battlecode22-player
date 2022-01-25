@@ -10,6 +10,12 @@ import java.util.Random;
  */
 public strictfp class detect_enemie {
     static void detect_enemie(RobotController rc) throws GameActionException{
+        for (int i=32;i<37;i++){
+            MapLocation should_be_an_archon = inttopos(rc.readSharedArray(i));
+            if (rc.canSenseLocation(should_be_an_archon) && (rc.senseRobotAtLocation(should_be_an_archon)==null || !(rc.senseRobotAtLocation(should_be_an_archon).type == RobotType.ARCHON))){
+                rc.writeSharedArray(i,0);
+            }
+        }
         int radius = rc.getType().visionRadiusSquared;
         Team opponent = rc.getTeam().opponent();
         Team own = rc.getTeam();
@@ -47,12 +53,14 @@ public strictfp class detect_enemie {
                 }
             } 
         } else {
-            MapLocation pos = rc.getLocation();
-            for (int i=1;i<17;i++){
-                int z = rc.readSharedArray(i);
-                MapLocation ziel = inttopos(z);
-                if (ziel.distanceSquaredTo(pos) < 5){
-                    rc.writeSharedArray(i,0);
+            if (enemies.length == 0){
+                MapLocation pos = rc.getLocation();
+                for (int i=1;i<17;i++){
+                    int z = rc.readSharedArray(i);
+                    MapLocation ziel = inttopos(z);
+                    if (ziel.distanceSquaredTo(pos) < 5){
+                        rc.writeSharedArray(i,0);
+                    }
                 }
             }
         }
@@ -60,7 +68,7 @@ public strictfp class detect_enemie {
             if (bot.type == RobotType.ARCHON){
                 boolean notrecorded = true;
                 int free = 0;
-                for (int i = 27;i<30;i++){
+                for (int i = 32;i<37;i++){
                     if (rc.readSharedArray(i) == 0 && free == 0){
                         free = i;
                     }
