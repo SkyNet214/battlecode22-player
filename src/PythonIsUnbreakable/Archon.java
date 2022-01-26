@@ -215,7 +215,7 @@ public class Archon extends Robot {
             }
             System.out.println("\n");
         }else{
-            if ((0.02*rc.getMapWidth()*rc.getMapHeight()/100 >= (newminer-oldminer)%(65536) || lead/(nearby_miners+1) > 40) && nearby_enemies == 0 && should_build){
+            if ((0.02*rc.getMapWidth()*rc.getMapHeight()/100 - (newminer-oldminer)%(65536) > soldiersneeded -(newnotusedsoldier-oldnotusedsoldier)%(65536) || lead/(nearby_miners+1) > 40) && nearby_enemies == 0 && should_build){
                 if (rc.canBuildRobot(RobotType.MINER,dir) && should_build){rc.buildRobot(RobotType.MINER,dir);}
             } else if (builtabuilder == false && nearby_enemies == 0 && should_build){
                 if (rc.canBuildRobot(RobotType.BUILDER,dir)){rc.buildRobot(RobotType.BUILDER,dir);
