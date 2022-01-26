@@ -140,6 +140,13 @@ public class Archon extends Robot {
                     }
                 }
             }
+            int neadlead = rc.readSharedArray(37);
+            for (int i=1;i<16;i=i*2){
+                if ((neadlead/i)%2==1 && ((new26-old26)/i)%2==0){
+                    neadlead = neadlead - i;
+                }
+            }
+            rc.writeSharedArray(37,neadlead);
         }
         // Pick a direction to build in.
         Direction dir = directions[rng.nextInt(directions.length)];
@@ -163,6 +170,21 @@ public class Archon extends Robot {
                 }
             }
         }
+        int need_lead = rc.readSharedArray(37);
+        boolean should_build = true;
+        if (nearby_enemies == 0){
+            if ((need_lead/myarchonnum)%2==1){
+                rc.writeSharedArray(37,need_lead-myarchonnum);
+            }
+            if (need_lead>myarchonnum && rc.getTeamLeadAmount(rc.getTeam()) < 150){
+                should_build = false;
+            }
+        }else{
+            if ((need_lead/myarchonnum)%2==0){
+                rc.writeSharedArray(37,need_lead+myarchonnum);
+            }
+        }
+            
         if (rc.readSharedArray(28) == rc.getID() && rc.getMapHeight() >= 30 && rc.getMapWidth() >= 30 && false){
             MapLocation parkplatz = new MapLocation(0,0);
             boolean kannparken = false;
@@ -193,12 +215,12 @@ public class Archon extends Robot {
             }
             System.out.println("\n");
         }else{
-            if ((0.02*rc.getMapWidth()*rc.getMapHeight()/100 >= (newminer-oldminer)%(65536) || lead/(nearby_miners+1) > 40) && nearby_enemies == 0){
-                if (rc.canBuildRobot(RobotType.MINER,dir)){rc.buildRobot(RobotType.MINER,dir);}
-            } else if (builtabuilder == false && nearby_enemies == 0){
+            if ((0.02*rc.getMapWidth()*rc.getMapHeight()/100 >= (newminer-oldminer)%(65536) || lead/(nearby_miners+1) > 40) && nearby_enemies == 0 && should_build){
+                if (rc.canBuildRobot(RobotType.MINER,dir) && should_build){rc.buildRobot(RobotType.MINER,dir);}
+            } else if (builtabuilder == false && nearby_enemies == 0 && should_build){
                 if (rc.canBuildRobot(RobotType.BUILDER,dir)){rc.buildRobot(RobotType.BUILDER,dir);
                     builtabuilder = true;}
-            }else if (soldiersneeded*1.2 > (newnotusedsoldier-oldnotusedsoldier)%(65536) || !(nearby_enemies == 0)){
+            }else if ((soldiersneeded*1.2 > (newnotusedsoldier-oldnotusedsoldier)%(65536) || !(nearby_enemies == 0)) && should_build){
                 if (rc.canBuildRobot(RobotType.SOLDIER,dir)){rc.buildRobot(RobotType.SOLDIER,dir);soldiers++;}
             }else{
                 RobotInfo[] bots = rc.senseNearbyRobots(myloc,20,rc.getTeam());
