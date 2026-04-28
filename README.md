@@ -1,35 +1,46 @@
-# Battlecode 2022 Scaffold
+# Battlecode 2022: PythonIsUnbreakable
 
-This is the Battlecode 2022 scaffold, containing an `examplefuncsplayer`. Read https://play.battlecode.org/getting-started!
+An autonomous agent developed for the MIT Battlecode 2022 competition, featuring custom rubble-aware pathfinding, symmetry detection, and strategic multi-unit coordination.
 
-### Project Structure
+---
 
-- `README.md`
-    This file.
-- `build.gradle`
-    The Gradle build file used to build and run players.
-- `src/`
-    Player source code.
-- `test/`
-    Player test code.
-- `client/`
-    Contains the client. The proper executable can be found in this folder (don't move this!)
-- `build/`
-    Contains compiled player code and other artifacts of the build process. Can be safely ignored.
-- `matches/`
-    The output folder for match files.
-- `maps/`
-    The default folder for custom maps.
-- `gradlew`, `gradlew.bat`
-    The Unix (OS X/Linux) and Windows versions, respectively, of the Gradle wrapper. These are nifty scripts that you can execute in a terminal to run the Gradle build tasks of this project. If you aren't planning to do command line development, these can be safely ignored.
-- `gradle/`
-    Contains files used by the Gradle wrapper scripts. Can be safely ignored.
+## Project Overview
 
+This repository contains my entry for **MIT Battlecode 2022**, a premier collegiate programming competition. While the project uses the official scaffold, the core logic and strategy reside within the `PythonIsUnbreakable` player.
 
-### Useful Commands
+### 🚀 Direct Link to My Code
+All custom logic, pathfinding algorithms, and unit strategies are located here:
+👉 **[`src/PythonIsUnbreakable/`](src/PythonIsUnbreakable/)**
 
-- `./gradlew run`
-    Runs a game with the settings in gradle.properties
-- `./gradlew update`
-    Update to the newest version! Run every so often
+## Key Technical Highlights
 
+*   **Rubble-Aware Navigation:** Implemented a custom pathfinding heuristic in `Navigation.java` (`navigate4`) that calculates movement efficiency by balancing distance-to-target against terrain traversal costs (rubble cooldowns).
+*   **Map Symmetry Detection:** Developed a system (`wich_symmetrie`) to identify map symmetries (horizontal, vertical, or rotational) early in the game. This allows the bot to predict enemy starting locations using only local sensor data and shared memory.
+*   **Specialized Unit Micro:** Designed unique behaviors for different unit types including:
+    *   **Archon:** Strategic unit production and territory control.
+    *   **Miner:** Optimized resource gathering.
+    *   **Soldier & Sage:** Combat micro and target prioritization.
+*   **Inter-unit Communication:** Utilized Battlecode's shared array system to coordinate strategy across the entire robot team in real-time.
+
+## About Battlecode
+
+Battlecode is an annual programming competition organized by MIT. Teams program autonomous "robots" that compete in a real-time strategy game. The challenge requires balancing resource management, pathfinding, and combat strategy under strict computation limits (bytecodes per turn).
+
+## How to Run
+
+The project uses the Gradle build system. To run a match featuring the `PythonIsUnbreakable` bot:
+
+1.  **Run a headless match:**
+    ```bash
+    ./gradlew run -PteamA=PythonIsUnbreakable -PteamB=examplefuncsplayer
+    ```
+2.  **View with the client:**
+    *   Unpack the client: `./gradlew unpackClient`
+    *   Open the visualizer in the `client/` directory and load the replay from `matches/`.
+
+---
+
+### Technical Stack
+*   **Language:** Java 8 (Strictfp for determinism)
+*   **Build Tool:** Gradle
+*   **Key Algorithms:** Heuristic Pathfinding, Symmetry Detection, State Machines.
